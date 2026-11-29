@@ -132,6 +132,29 @@
   @keyframes holdPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,201,60,.55)}50%{box-shadow:0 0 0 8px rgba(255,201,60,0)}}
   body.parent #lockBtn{background:linear-gradient(150deg,#FFE9A8,#FFCE4F);color:#4A3300;border-color:#FFE29A}
 
+  /* ---------------- sync status ---------------- */
+  .sync-strip{display:flex;justify-content:flex-end;align-items:center;gap:6px;margin:0 0 8px}
+  .sync-chip{
+    display:inline-flex;align-items:center;gap:5px;max-width:100%;
+    padding:4px 10px 4px 8px;border-radius:999px;
+    border:1.5px solid rgba(27,42,91,.14);background:rgba(255,255,255,.78);
+    color:#5C6285;font-size:11.5px;font-weight:900;line-height:1.25;white-space:nowrap;
+    cursor:pointer;-webkit-tap-highlight-color:transparent;
+    transition:background .2s,border-color .2s,color .2s;
+  }
+  .sync-chip:hover{background:#fff}
+  .sync-chip .sc-ico{font-size:12.5px;line-height:1}
+  .sync-chip .sc-txt{overflow:hidden;text-overflow:ellipsis}
+  .sync-chip .sc-dot{width:6px;height:6px;border-radius:50%;background:#B9C0D8;flex:none}
+  .sync-chip.st-synced{color:#17604E;border-color:rgba(31,164,124,.34);background:rgba(222,248,238,.9)}
+  .sync-chip.st-synced .sc-dot{background:#1FA47C}
+  .sync-chip.st-syncing{color:#855600;border-color:rgba(255,180,60,.5);background:rgba(255,246,220,.92)}
+  .sync-chip.st-syncing .sc-dot{background:#F0A824;animation:syncPulse 1s ease-in-out infinite}
+  .sync-chip.st-offline{color:#5F6478;border-color:rgba(27,42,91,.14);background:rgba(236,239,248,.92)}
+  .sync-chip.st-error{color:#9C2246;border-color:rgba(214,60,106,.34);background:rgba(255,232,240,.92)}
+  .sync-chip.st-error .sc-dot{background:#D63C6A}
+  @keyframes syncPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.3;transform:scale(.78)}}
+
   /* ---------------- tabs ---------------- */
   .tabs{
     display:flex;justify-content:center;gap:8px;
@@ -802,6 +825,12 @@
 </div>
 
 <main>
+  <div class="sync-strip">
+    <button class="sync-chip st-local" id="syncChip" type="button" aria-label="동기화 상태: 로컬 전용">
+      <span class="sc-ico" aria-hidden="true">🧩</span><span class="sc-txt">로컬 전용</span><span class="sc-dot" aria-hidden="true"></span>
+    </button>
+  </div>
+
   <div class="parent-banner" id="parentBanner">
     <span class="pb-title">🔓 부모 모드</span>
     <div class="pb-tools">
@@ -814,6 +843,7 @@
     <div class="pb-tools">
       <button class="mini" type="button" id="pinChangeBtn">🔑 PIN 변경</button>
       <button class="mini" type="button" id="backupBtn">💾 기록 관리</button>
+      <button class="mini" type="button" id="syncLinkBtn">🔗 다른 기기 연결</button>
     </div>
     <button class="mini danger" id="resetBtn" type="button">전체 초기화</button>
     <button class="mini pb-exit" id="parentExit" type="button">부모 모드 끄기</button>
@@ -955,6 +985,29 @@
     <p class="tip" id="backupTip"></p>
     <div class="sheet-actions">
       <button class="btn ghost" id="backupClose" type="button">닫기</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== sync modal (부모 모드) ===== -->
+<div class="modal" id="syncModal" hidden>
+  <div class="sheet wide" role="dialog" aria-modal="true" aria-labelledby="syncTitle">
+    <h3 id="syncTitle">☁️ 가족 동기화</h3>
+    <p class="desc" id="syncDesc">아이패드·아빠 폰·엄마 폰이 같은 기록을 봐요.</p>
+    <div class="stat-grid" id="syncStats"></div>
+    <div class="field" id="syncLinkField">
+      <label for="syncLinkInput">다른 기기에서 열 링크</label>
+      <input id="syncLinkInput" type="text" readonly aria-label="다른 기기에서 열 링크">
+    </div>
+    <div class="sheet-actions" style="margin-top:0">
+      <button class="btn primary" id="syncCopyBtn" type="button">🔗 링크 복사</button>
+      <button class="btn ghost" id="syncNowBtn" type="button">지금 동기화</button>
+    </div>
+    <p class="tip" id="syncTip"></p>
+    <div class="sheet-actions">
+      <button class="btn ghost" id="syncRotateBtn" type="button">새 키 만들기</button>
+      <button class="btn ghost" id="syncOffBtn" type="button">연결 해제</button>
+      <button class="btn ghost" id="syncCloseBtn" type="button">닫기</button>
     </div>
   </div>
 </div>
@@ -1392,6 +1445,7 @@
       storageOK = false;
       toast('저장 공간을 쓸 수 없어요. 화면을 닫으면 기록이 사라질 수 있어요.');
     }
+    sxNoteLocal();
   }
   function save() {
     if (saveTimer) clearTimeout(saveTimer);
@@ -1547,7 +1601,7 @@
     }
     lastFocus = null;
   }
-  var MODAL_IDS = ['confirmModal', 'pinModal', 'pinChangeModal', 'backupModal', 'restoreModal', 'editModal', 'couponModal'];
+  var MODAL_IDS = ['confirmModal', 'pinModal', 'pinChangeModal', 'backupModal', 'restoreModal', 'editModal', 'couponModal', 'syncModal'];
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
     var open = $$('.modal:not([hidden])');
@@ -2763,6 +2817,570 @@
   }
 
   /* ============================================================
+     ☁️ 가족 동기화 (Cloudflare Worker + Durable Object · 무료 플랜)
+     ------------------------------------------------------------
+     · 이 기기 기록은 언제나 localStorage 에 먼저 저장되고, 그다음 클라우드로 올라간다.
+     · 서버는 보드마다 버전을 올린다. 기기가 낡은 버전으로 저장하려 하면 409 로 막고
+       최신 상태를 돌려주므로, 두 기기가 동시에 찍어도 기록이 사라지지 않는다.
+     · 충돌한 뒤에는 base(마지막으로 서버와 맞춘 상태)를 기준으로 3-way 머지를 해서 다시 올린다.
+     ============================================================ */
+  var SYNC_URL = 'https://doha-star-sync.kimyeongu.workers.dev';
+  var SYNC_KEY_LS = 'doha-star-sync-key';
+  var SYNC_BASE_LS = 'doha-star-sync-base';
+  var SYNC_DEV_LS = 'doha-star-sync-dev';
+  var SYNC_EVERY_MS = 15000;
+
+  var sync = {
+    key: null,
+    version: 0,
+    base: null,
+    device: 'dev',
+    status: 'local',
+    lastOkAt: null,
+    lastErr: '',
+    dirty: false,
+    busy: false,
+    applying: false,
+    pushTimer: null,
+    timer: null,
+    retries: 0
+  };
+
+  function sxSetLS(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+  function sxDelLS(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  function sxValidKey(k) { return !!k && /^[A-Za-z0-9_-]{16,64}$/.test(String(k)); }
+  function sxNewKey() {
+    var a = new Uint8Array(20);
+    if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(a);
+    else for (var i = 0; i < a.length; i++) a[i] = Math.floor(Math.random() * 256);
+    return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+  }
+  function sxPageUrl() { return location.origin + location.pathname.replace(/index\.html$/, ''); }
+  function sxLink(key) { return sxPageUrl() + '?sync=' + encodeURIComponent(key || sync.key || ''); }
+  function sxClock(ts) {
+    try { return new Date(ts).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; }
+  }
+
+  // 주소창의 ?sync=키 를 읽고, 읽은 뒤에는 주소에서 지운다(기록이 남지 않게)
+  function sxTakeUrlKey() {
+    try {
+      var u = new URL(location.href);
+      if (!u.searchParams.has('sync')) return null;
+      var k = u.searchParams.get('sync');
+      u.searchParams.delete('sync');
+      var clean = u.pathname + (u.search ? u.search : '') + u.hash;
+      try { history.replaceState(null, '', clean); } catch (e) {}
+      return sxValidKey(k) ? k : null;
+    } catch (e) { return null; }
+  }
+
+  function sxLoadBase() {
+    var raw = readLS(SYNC_BASE_LS);
+    if (!raw) { sync.base = null; sync.version = 0; return; }
+    try {
+      var b = JSON.parse(raw);
+      if (b && typeof b === 'object' && typeof b.version === 'number' && b.state && typeof b.state === 'object') {
+        sync.base = b.state;
+        sync.version = b.version;
+        if (b.at) sync.lastOkAt = b.at;
+        return;
+      }
+    } catch (e) {}
+    sync.base = null;
+    sync.version = 0;
+  }
+  function sxSaveBase() {
+    try {
+      localStorage.setItem(SYNC_BASE_LS, JSON.stringify({ version: sync.version, at: sync.lastOkAt || Date.now(), state: sync.base }));
+    } catch (e) {}
+  }
+
+  function sxApi(method, key, body, opts) {
+    var init = { method: method, cache: 'no-store', headers: {} };
+    if (method !== 'GET') {
+      init.headers['content-type'] = 'application/json';
+      init.body = JSON.stringify(body);
+    }
+    if (opts && opts.keepalive) init.keepalive = true;
+    return fetch(SYNC_URL + '/api/board/' + encodeURIComponent(key), init).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null;
+        try { j = JSON.parse(t); } catch (e) { j = null; }
+        return { status: r.status, body: j };
+      });
+    });
+  }
+
+  /* ---------- 3-way 머지 ---------- */
+  function sxSameState(a, b) {
+    try { return JSON.stringify(a) === JSON.stringify(b); } catch (e) { return false; }
+  }
+  function sxEmptyish(s) {
+    if (!s) return true;
+    return !Object.keys(s.days || {}).length && !(s.coupons || []).length && !s.stars && !s.lifetime;
+  }
+  function sxLastTouch(s) {
+    var t = '';
+    (s.log || []).forEach(function (l) { if (String(l.at) > t) t = String(l.at); });
+    if (s.lastBackupAt && String(s.lastBackupAt) > t) t = String(s.lastBackupAt);
+    return t;
+  }
+  function sxStarMap(lists) {
+    var map = {};
+    lists.forEach(function (list) {
+      (list || []).forEach(function (m) { if (m && m.id && map[m.id] == null) map[m.id] = m.stars; });
+    });
+    return map;
+  }
+
+  function sxMerge(local, remote, base) {
+    local = normalize(local);
+    remote = normalize(remote);
+    var b = base ? normalize(base) : null;
+    var out = normalize(remote);
+
+    // 1) 설정(미션·소원권·PIN·목표·음소거): 더 최근에 움직인 쪽을 따른다
+    var lt = sxLastTouch(local), rt = sxLastTouch(remote);
+    var cfg = (lt && lt > rt) ? local : remote;
+    out.missions = JSON.parse(JSON.stringify(cfg.missions));
+    out.rewards = JSON.parse(JSON.stringify(cfg.rewards));
+    out.pin = cfg.pin;
+    out.goalRewardId = cfg.goalRewardId;
+    out.muted = cfg.muted;
+    out.lastBackupAt = cfg.lastBackupAt;
+
+    // 2) 날짜별 완료 기록: 합집합
+    var stars = sxStarMap([
+      out.missions.weekday, out.missions.weekend,
+      local.missions.weekday, local.missions.weekend,
+      remote.missions.weekday, remote.missions.weekend,
+      WEEKDAY_MISSIONS, WEEKEND_MISSIONS
+    ]);
+    var dayKeys = {};
+    [local.days, remote.days].forEach(function (d) {
+      Object.keys(d || {}).forEach(function (k) { dayKeys[k] = 1; });
+    });
+    var days = {};
+    Object.keys(dayKeys).sort().forEach(function (k) {
+      var l = local.days[k], r = remote.days[k];
+      var ids = {};
+      if (l) Object.keys(l.m).forEach(function (id) { ids[id] = 1; });
+      if (r) Object.keys(r.m).forEach(function (id) { ids[id] = 1; });
+      var earn = 0, missing = false;
+      Object.keys(ids).forEach(function (id) {
+        if (stars[id] == null) missing = true;
+        else earn += stars[id];
+      });
+      if (missing) earn = Math.max(earn, l ? l.earn : 0, r ? r.earn : 0);
+      days[k] = { m: ids, earn: earn };
+    });
+    out.days = days;
+
+    // 3) 소원권: id 합집합 · 한쪽에서 지운 기록은 삭제로 본다
+    var cmap = {};
+    function addC(list, tag) {
+      (list || []).forEach(function (c) {
+        if (!c || !c.id) return;
+        var e = cmap[c.id] || (cmap[c.id] = { l: null, r: null, b: null });
+        e[tag] = c;
+      });
+    }
+    addC(local.coupons, 'l');
+    addC(remote.coupons, 'r');
+    if (b) addC(b.coupons, 'b');
+    var coupons = [];
+    Object.keys(cmap).forEach(function (id) {
+      var e = cmap[id];
+      if (!e.l && !e.r) return;
+      if (e.b && (!e.l || !e.r)) return;   // 기준에 있던 기록이 한쪽에서 사라지면 삭제로 본다
+      var src = e.l || e.r;
+      var used = (e.l && e.l.used) || (e.r && e.r.used) || (e.b && e.b.used) || false;
+      var usedAt = (e.l && e.l.usedAt) || (e.r && e.r.usedAt) || (e.b && e.b.usedAt) || null;
+      var c = JSON.parse(JSON.stringify(src));
+      c.used = !!used;
+      c.usedAt = used ? usedAt : null;
+      coupons.push(c);
+    });
+    coupons.sort(function (x, y) { return String(y.issuedAt).localeCompare(String(x.issuedAt)); });
+    out.coupons = coupons;
+
+    // 4) 별 잔액: base 에서 움직인 만큼을 양쪽에서 더한다
+    if (b) {
+      var ds = (local.stars - b.stars) + (remote.stars - b.stars);
+      var dl = (local.lifetime - b.lifetime) + (remote.lifetime - b.lifetime);
+      out.stars = Math.max(0, b.stars + ds);
+      out.lifetime = Math.max(0, b.lifetime + dl);
+    } else {
+      out.stars = Math.max(local.stars, remote.stars);
+      out.lifetime = Math.max(local.lifetime, remote.lifetime);
+    }
+    if (out.lifetime < out.stars) out.lifetime = out.stars;
+
+    // 5) 기록(log) 합집합
+    var seen = {}, logs = [];
+    [local.log, remote.log].forEach(function (list) {
+      (list || []).forEach(function (l) {
+        var k = l.at + '|' + l.k + '|' + l.n + '|' + l.t;
+        if (seen[k]) return;
+        seen[k] = 1;
+        logs.push(l);
+      });
+    });
+    logs.sort(function (x, y) { return x.at < y.at ? -1 : (x.at > y.at ? 1 : 0); });
+    out.log = logs.slice(-400);
+
+    // 6) 주간 배지 합집합
+    var badges = {};
+    local.weekBadges.concat(remote.weekBadges).forEach(function (k) { badges[k] = 1; });
+    out.weekBadges = Object.keys(badges).sort();
+
+    return normalize(out);
+  }
+
+  /* ---------- 상태 표시 ---------- */
+  var SX_LABEL = { local: '로컬 전용', syncing: '동기화 중', synced: '동기화됨', offline: '오프라인', error: '동기화 오류' };
+  var SX_ICON = { local: '🧩', syncing: '☁️', synced: '☁️', offline: '📴', error: '⚠️' };
+
+  function sxPaint(st, msg) {
+    sync.status = st;
+    var chip = $('#syncChip');
+    if (!chip) return;
+    chip.className = 'sync-chip st-' + st;
+    chip.innerHTML = '<span class="sc-ico" aria-hidden="true">' + (SX_ICON[st] || '☁️') + '</span>' +
+      '<span class="sc-txt">' + esc(msg || SX_LABEL[st] || '동기화') + '</span>' +
+      '<span class="sc-dot" aria-hidden="true"></span>';
+    var when = sync.lastOkAt ? (sxClock(sync.lastOkAt) + ' 동기화') : '아직 동기화 전';
+    chip.setAttribute('aria-label', '동기화 상태: ' + (SX_LABEL[st] || '동기화') + ' · ' + when);
+    chip.title = (SX_LABEL[st] || '') + (sync.lastOkAt ? ' · 마지막 ' + sxClock(sync.lastOkAt) : '');
+  }
+
+  /* ---------- 원격 반영 / 올리기 ---------- */
+  function sxApply(ns) {
+    sync.applying = true;
+    try {
+      state = normalize(ns);
+      saveNow();
+      renderAll();
+    } finally {
+      sync.applying = false;
+    }
+  }
+
+  function sxNoteLocal() {
+    if (!sync.key || sync.applying) return;
+    sync.dirty = true;
+    if (sync.status === 'synced') sxPaint('syncing');
+    if (sync.pushTimer) clearTimeout(sync.pushTimer);
+    sync.pushTimer = setTimeout(function () { sync.pushTimer = null; sxPush(); }, 900);
+  }
+
+  function sxPush(opts) {
+    opts = opts || {};
+    if (!sync.key) return Promise.resolve(false);
+    if (!navigator.onLine) { sxPaint('offline'); return Promise.resolve(false); }
+    if (sync.busy) return Promise.resolve(false);
+    sync.busy = true;
+    return sxApi('PUT', sync.key, { baseVersion: sync.version, state: state, device: sync.device }, opts)
+      .then(function (res) {
+        sync.busy = false;
+        if (res.status === 200 && res.body && res.body.ok) {
+          sync.version = res.body.version | 0;
+          sync.dirty = false;
+          sync.lastOkAt = Date.now();
+          sync.retries = 0;
+          sync.base = JSON.parse(JSON.stringify(state));
+          sxSaveBase();
+          sxPaint('synced');
+          return true;
+        }
+        if (res.status === 409 && res.body && res.body.conflict) {
+          var remoteNorm = normalize(res.body.state);
+          var merged = sxMerge(normalize(state), remoteNorm, sync.base ? normalize(sync.base) : null);
+          var same = sxSameState(merged, remoteNorm);
+          sxApply(merged);
+          sync.version = res.body.version | 0;
+          sync.base = JSON.parse(JSON.stringify(state));
+          sxSaveBase();
+          if (same) { sync.dirty = false; sxPaint('synced'); return true; }
+          if (sync.retries < 3) { sync.retries++; return sxPush(); }
+          sxPaint('error');
+          return false;
+        }
+        if (res.status === 429) { sxPaint('error', '잠시 뒤 다시'); return false; }
+        sync.lastErr = 'HTTP ' + res.status;
+        sxPaint('error');
+        return false;
+      })
+      .catch(function (e) {
+        sync.busy = false;
+        sync.lastErr = String((e && e.message) || e);
+        sxPaint(navigator.onLine ? 'error' : 'offline');
+        return false;
+      });
+  }
+
+  function sxOnRemote(remote) {
+    if (!remote.state || !remote.version) {
+      if (sxEmptyish(state)) { sync.version = 0; sync.dirty = false; sxPaint('synced'); return Promise.resolve(true); }
+      sync.version = 0;
+      return sxPush();
+    }
+    var remoteNorm = normalize(remote.state);
+    if (remote.version === sync.version && !sync.dirty) {
+      sync.lastOkAt = Date.now();
+      sxPaint('synced');
+      return Promise.resolve(true);
+    }
+    var base = sync.base ? normalize(sync.base) : null;
+    var merged = (base && remote.version !== sync.version) ? sxMerge(normalize(state), remoteNorm, base) : remoteNorm;
+    var same = sxSameState(merged, remoteNorm);
+    var before = state.stars;
+    sxApply(merged);
+    sync.version = remote.version;
+    sync.base = JSON.parse(JSON.stringify(state));
+    sxSaveBase();
+    sync.dirty = false;
+    if (!same) {
+      sync.dirty = true;
+      return sxPush();
+    }
+    sync.lastOkAt = Date.now();
+    sxPaint('synced');
+    if (before !== state.stars && !document.hidden) {
+      setTimeout(function () { toast('☁️ 다른 기기 기록을 받았어요 · 별 ' + state.stars + '개'); }, 420);
+    }
+    return Promise.resolve(true);
+  }
+
+  function sxPull(opts) {
+    if (!sync.key) return Promise.resolve(false);
+    if (!navigator.onLine) { sxPaint('offline'); return Promise.resolve(false); }
+    if (sync.dirty) return sxPush();
+    if (sync.busy) return Promise.resolve(false);
+    sync.busy = true;
+    return sxApi('GET', sync.key)
+      .then(function (res) {
+        sync.busy = false;
+        if (res.status === 200 && res.body && res.body.ok) {
+          return sxOnRemote({ version: res.body.version | 0, updatedAt: res.body.updatedAt || null, state: res.body.state || null });
+        }
+        if (res.status === 429) { sxPaint('error', '잠시 뒤 다시'); return false; }
+        throw new Error('HTTP ' + res.status);
+      })
+      .catch(function (e) {
+        sync.busy = false;
+        sync.lastErr = String((e && e.message) || e);
+        sxPaint(navigator.onLine ? 'error' : 'offline');
+        return false;
+      });
+  }
+
+  function sxFlush() {
+    if (!sync.key) return;
+    if (sync.dirty) sxPush();
+    else sxPull();
+  }
+
+  function sxStartTimer() {
+    if (sync.timer) return;
+    sync.timer = setInterval(function () {
+      if (!sync.key || document.hidden || !navigator.onLine) return;
+      if (sync.dirty) sxPush();
+      else sxPull();
+    }, SYNC_EVERY_MS);
+  }
+
+  /* ---------- 부모 모드 패널 ---------- */
+  function sxOpenPanel() {
+    $('#syncDesc').textContent = sync.key
+      ? '아이패드·아빠 폰·엄마 폰이 같은 기록을 봐요. 아래 링크를 다른 기기에서 한 번 열면 그 기기도 자동으로 맞춰져요.'
+      : '아직 이 기기는 로컬에만 저장하고 있어요. 아래 버튼을 누르면 가족 동기화를 켜고, 다른 기기에서 열 링크를 만들어요.';
+    var statusTxt = sync.key ? (SX_LABEL[sync.status] || sync.status) : '로컬 전용';
+    $('#syncStats').innerHTML = '' +
+      statHTML('상태', statusTxt) +
+      statHTML('마지막 동기화', sync.lastOkAt ? sxClock(sync.lastOkAt) : '아직 없음', true) +
+      statHTML('보드 버전', sync.key ? ('v' + sync.version) : '-', true) +
+      statHTML('쓸 수 있는 별', '⭐ ' + state.stars + '개');
+    $('#syncLinkField').classList.toggle('hidden', !sync.key);
+    $('#syncLinkInput').value = sync.key ? sxLink() : '';
+    $('#syncCopyBtn').disabled = !sync.key;
+    $('#syncNowBtn').disabled = !sync.key;
+    $('#syncRotateBtn').textContent = sync.key ? '새 키 만들기' : '☁️ 동기화 켜기';
+    $('#syncOffBtn').classList.toggle('hidden', !sync.key);
+    $('#syncTip').innerHTML = sync.key
+      ? '💡 이 링크에는 가족 보드의 열쇠가 들어 있어요. 가족 기기에만 저장하고 다른 사람과는 나누지 않아요.'
+      : '💡 처음 켠 기기의 기록이 그대로 올라가고, 나중에 연결한 기기는 그 기록을 받아요.';
+    openModal($('#syncModal'));
+  }
+
+  function sxCopyLink() {
+    if (!sync.key) return;
+    var link = sxLink();
+    function fallback() {
+      var el = $('#syncLinkInput');
+      try { el.focus(); el.select(); el.setSelectionRange(0, link.length); } catch (e) {}
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      toast(ok ? '🔗 연결 링크를 복사했어요' : '링크를 길게 눌러 복사해 주세요');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(function () { toast('🔗 연결 링크를 복사했어요'); }, fallback);
+    } else fallback();
+  }
+
+  function sxSyncNow() {
+    if (!sync.key) return;
+    sxPaint('syncing');
+    (sync.dirty ? sxPush() : sxPull()).then(function (ok) {
+      toast(ok ? '☁️ 동기화했어요' : '지금은 맞추지 못했어요. 연결을 확인해 주세요');
+      if (!$('#syncModal').hidden) sxOpenPanel();
+    });
+  }
+
+  function sxEnable() {
+    var k = sxNewKey();
+    sync.key = k;
+    sync.version = 0;
+    sync.base = null;
+    sync.dirty = true;
+    sync.retries = 0;
+    sync.lastOkAt = null;
+    sxSetLS(SYNC_KEY_LS, k);
+    sxDelLS(SYNC_BASE_LS);
+    sxStartTimer();
+    sxPaint('syncing');
+    sxPush().then(function (ok) {
+      if (ok) {
+        sxOpenPanel();
+        toast('☁️ 동기화를 켰어요. 이제 이 링크를 아이패드에서 열어 주세요');
+      } else {
+        toast('동기화를 켜지 못했어요. 잠시 뒤 ‘지금 동기화’를 눌러 주세요');
+      }
+    });
+  }
+
+  function sxRotate() {
+    if (!sync.key) { sxEnable(); return; }
+    askConfirm({
+      title: '새 동기화 키를 만들까요?',
+      message: '지금 기록을 새 보드로 옮기고 새 링크를 만들어요. 다른 기기는 새 링크를 다시 열어야 이어져요.',
+      okText: '새 키 만들기',
+      danger: true
+    }).then(function (ok) {
+      if (!ok) return;
+      var wasOpen = !$('#syncModal').hidden;
+      if (wasOpen) closeModal($('#syncModal'));
+      sxEnable();
+    });
+  }
+
+  function sxOff() {
+    askConfirm({
+      title: '이 기기의 동기화를 끌까요?',
+      message: '이 기기에 저장된 기록은 그대로 남고, 다른 기기와는 따로 놀게 돼요.',
+      okText: '연결 해제',
+      danger: true
+    }).then(function (ok) {
+      if (!ok) return;
+      sxDelLS(SYNC_KEY_LS);
+      sxDelLS(SYNC_BASE_LS);
+      sync.key = null;
+      sync.base = null;
+      sync.version = 0;
+      sync.dirty = false;
+      if (sync.timer) { clearInterval(sync.timer); sync.timer = null; }
+      sxPaint('local');
+      closeModal($('#syncModal'));
+      toast('이제 이 기기에만 저장해요');
+    });
+  }
+
+  function sxChipTap() {
+    if (!document.body.classList.contains('parent')) {
+      toast(sync.key
+        ? '☁️ 가족 동기화 · ' + (SX_LABEL[sync.status] || '') + ' · 링크는 부모 모드에서 볼 수 있어요'
+        : '🧩 이 기기에만 저장 중 · 부모 모드에서 가족 동기화를 켤 수 있어요');
+      return;
+    }
+    sxOpenPanel();
+  }
+
+  function sxBind() {
+    var chip = $('#syncChip');
+    if (chip) chip.addEventListener('click', sxChipTap);
+    var linkBtn = $('#syncLinkBtn');
+    if (linkBtn) linkBtn.addEventListener('click', function () { sxOpenPanel(); });
+    $('#syncCloseBtn').addEventListener('click', function () { closeModal($('#syncModal')); });
+    $('#syncModal').addEventListener('click', function (e) { if (e.target === this) closeModal(this); });
+    $('#syncCopyBtn').addEventListener('click', sxCopyLink);
+    $('#syncNowBtn').addEventListener('click', sxSyncNow);
+    $('#syncRotateBtn').addEventListener('click', sxRotate);
+    $('#syncOffBtn').addEventListener('click', sxOff);
+
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden || !sync.key || !navigator.onLine) return;
+      if (sync.dirty) sxPush();
+      else sxPull();
+    });
+    window.addEventListener('focus', function () {
+      if (!sync.key || document.hidden || !navigator.onLine) return;
+      if (sync.dirty) sxPush();
+      else sxPull();
+    });
+    window.addEventListener('online', function () {
+      if (!sync.key) return;
+      sxPaint('syncing');
+      if (sync.dirty) sxPush();
+      else sxPull();
+    });
+    window.addEventListener('offline', function () { if (sync.key) sxPaint('offline'); });
+    window.addEventListener('pagehide', function () {
+      if (sync.key && sync.dirty && navigator.onLine) sxPush({ keepalive: true });
+    });
+  }
+
+  function sxInit() {
+    sync.device = readLS(SYNC_DEV_LS) || (function () {
+      var d = 'd' + Math.random().toString(36).slice(2, 10);
+      sxSetLS(SYNC_DEV_LS, d);
+      return d;
+    })();
+    sxBind();
+
+    var urlKey = sxTakeUrlKey();
+    var stored = readLS(SYNC_KEY_LS);
+    if (urlKey && urlKey !== stored) {
+      sync.key = urlKey;
+      sxSetLS(SYNC_KEY_LS, urlKey);
+      sxDelLS(SYNC_BASE_LS);
+      sync.base = null;
+      sync.version = 0;
+      sync.dirty = false;
+    } else if (urlKey && urlKey === stored) {
+      sync.key = urlKey;
+      sxLoadBase();
+    } else if (sxValidKey(stored)) {
+      sync.key = stored;
+      sxLoadBase();
+    } else {
+      sync.key = null;
+    }
+
+    if (!sync.key) { sxPaint('local'); return; }
+    sxPaint(navigator.onLine ? 'syncing' : 'offline');
+    sxStartTimer();
+    if (navigator.onLine) sxPull();
+  }
+
+  // 시험·점검용 읽기 전용 창구 (동기화 키는 노출하지 않는다)
+  window.__dohaSync = {
+    info: function () {
+      return { status: sync.status, hasKey: !!sync.key, version: sync.version, dirty: sync.dirty, lastOkAt: sync.lastOkAt, lastErr: sync.lastErr };
+    },
+    merge: sxMerge
+  };
+
+  /* ============================================================
      시작
      ============================================================ */
   function boot() {
@@ -2771,6 +3389,7 @@
     requestPersist();
     $('#dayLine').textContent = koreanDate() + ' · ' + (isWeekend() ? '주말 미션' : '평일 미션') + ' · 오늘의 작은 별이, 내일의 우주가 돼 ✨';
     renderAll();
+    sxInit();
     if (!storageOK) {
       setTimeout(function () { toast('저장 공간을 쓸 수 없어요. 화면을 닫으면 기록이 사라져요.'); }, 600);
     }
