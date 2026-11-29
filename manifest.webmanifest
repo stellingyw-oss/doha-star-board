@@ -1,7 +1,7 @@
 {
   "name": "도하의 별 모으기",
   "short_name": "별 모으기",
-  "description": "오늘의 미션을 끝내고 별을 모아 주말 소원권으로 바꾸는 도하의 미션 보드",
+  "description": "도하의 별 모으기 v1.1 — 평일·주말 미션으로 별을 모아 소원권으로 바꾸고, 누적 별로 우주를 탐험하는 미션 보드",
   "lang": "ko",
   "start_url": "./index.html",
   "scope": "./",
@@ -10,8 +10,22 @@
   "background_color": "#FFF8EE",
   "theme_color": "#1B2A5B",
   "icons": [
-    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icon-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }
