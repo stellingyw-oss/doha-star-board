@@ -2962,10 +2962,19 @@
     });
     var days = {};
     Object.keys(dayKeys).sort().forEach(function (k) {
-      var l = local.days[k], r = remote.days[k];
+      var l = local.days[k], r = remote.days[k], b0 = b ? b.days[k] : null;
       var ids = {};
-      if (l) Object.keys(l.m).forEach(function (id) { ids[id] = 1; });
-      if (r) Object.keys(r.m).forEach(function (id) { ids[id] = 1; });
+      function put(src) { if (src) Object.keys(src.m).forEach(function (id) { ids[id] = 1; }); }
+      // 기준에 있던 완료가 한쪽에서 사라졌으면 '되돌리기'로 본다
+      var undone = {};
+      if (b0) {
+        Object.keys(b0.m).forEach(function (id) {
+          if (!(l && l.m[id]) || !(r && r.m[id])) undone[id] = 1;
+        });
+      }
+      put(l);
+      put(r);
+      Object.keys(undone).forEach(function (id) { delete ids[id]; });
       var earn = 0, missing = false;
       Object.keys(ids).forEach(function (id) {
         if (stars[id] == null) missing = true;
@@ -3093,7 +3102,7 @@
           sxPaint('synced');
           return true;
         }
-        if (res.status === 409 && res.body && res.body.conflict) {
+        if (res.body && res.body.conflict && (res.status === 409 || res.status === 200)) {
           var remoteNorm = normalize(res.body.state);
           var merged = sxMerge(normalize(state), remoteNorm, sync.base ? normalize(sync.base) : null);
           var same = sxSameState(merged, remoteNorm);
