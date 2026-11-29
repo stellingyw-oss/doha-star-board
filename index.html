@@ -1,0 +1,1848 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1B2A5B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="도하 별 모으기">
+<meta name="description" content="도하의 오늘의 미션을 완료하고 별을 모아 주말 소원권으로 바꾸는 가족 미션 보드">
+<title>⭐ 도하의 별 모으기</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
+<link rel="icon" href="icon.png" type="image/png">
+<style>
+  /* ---------------- tokens ---------------- */
+  :root{
+    --navy:#1B2A5B;
+    --navy-2:#2A3F86;
+    --navy-3:#131E45;
+    --cream:#FFF8EE;
+    --paper:#FFFFFF;
+    --gold:#FFC93C;
+    --gold-2:#FFE08A;
+    --gold-deep:#C98600;
+    --mint:#9FE7D3;
+    --mint-soft:#EAFBF3;
+    --peach:#FFD3B6;
+    --lav:#CFC9FF;
+    --pink:#FFC4DA;
+    --sky:#BBDCFF;
+    --ink:#20264A;
+    --muted:#6F7597;
+    --line:rgba(27,42,91,.10);
+    --radius:26px;
+    --shadow:0 10px 26px rgba(27,42,91,.10), 0 2px 6px rgba(27,42,91,.06);
+    --shadow-lg:0 22px 50px rgba(16,26,64,.28);
+    --font:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",system-ui,-apple-system,"Segoe UI","Malgun Gothic",sans-serif;
+  }
+
+  *,*::before,*::after{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    font-family:var(--font);
+    color:var(--ink);
+    background:
+      radial-gradient(900px 520px at 6% -8%, #DEE8FF 0%, rgba(222,232,255,0) 62%),
+      radial-gradient(760px 440px at 98% 6%, #FFE7D6 0%, rgba(255,231,214,0) 62%),
+      radial-gradient(820px 520px at 50% 112%, #E2FBF2 0%, rgba(226,251,242,0) 66%),
+      var(--cream);
+    min-height:100dvh;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:
+      radial-gradient(circle, rgba(255,201,60,.55) 1.4px, transparent 2px),
+      radial-gradient(circle, rgba(150,160,255,.40) 1.4px, transparent 2px);
+    background-size:230px 190px, 330px 270px;
+    background-position:0 0, 70px 100px;
+    opacity:.55;
+  }
+  h1,h2,h3,p{margin:0}
+  button{font-family:inherit;color:inherit}
+  .hidden{display:none !important}
+
+  /* ---------------- top shell ---------------- */
+  .top-shell{position:sticky;top:0;z-index:30}
+  .topbar{
+    position:relative;
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    padding:11px clamp(14px,2.6vw,28px);
+    padding-top:max(11px, env(safe-area-inset-top));
+    background:linear-gradient(115deg,var(--navy-3) 0%, var(--navy) 48%, #354AA3 100%);
+    color:#fff;
+    box-shadow:0 8px 24px rgba(19,30,69,.30);
+    overflow:hidden;
+  }
+  .topbar::after{
+    content:"";position:absolute;inset:0;pointer-events:none;opacity:.85;
+    background-image:
+      radial-gradient(circle, rgba(255,255,255,.9) 1.2px, transparent 1.8px),
+      radial-gradient(circle, rgba(255,224,138,.9) 1.6px, transparent 2.2px),
+      radial-gradient(circle, rgba(187,220,255,.8) 1.2px, transparent 1.8px);
+    background-size:190px 100%, 290px 100%, 130px 100%;
+    background-position:12px 8px, 90px 30px, 55px 44px;
+  }
+  .brand{display:flex;align-items:center;gap:11px;min-width:0;position:relative;z-index:1}
+  .brand-badge{
+    flex:none;width:46px;height:46px;border-radius:16px;
+    display:grid;place-items:center;font-size:25px;
+    background:linear-gradient(150deg,#FFF2C4,#FFD35C);
+    box-shadow:0 6px 16px rgba(255,201,60,.45), inset 0 -3px 0 rgba(180,110,0,.18);
+  }
+  .brand-text{min-width:0}
+  .brand-text h1{font-size:21px;font-weight:900;letter-spacing:-.03em;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .brand-text p{font-size:12.5px;font-weight:700;color:#C9D4FF;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hud{display:flex;align-items:center;gap:8px;position:relative;z-index:1;flex:none}
+  .star-pill{
+    display:inline-flex;align-items:baseline;gap:6px;
+    padding:7px 15px 8px;border-radius:999px;
+    background:linear-gradient(150deg,#FFEDB0,#FFC93C 70%);
+    color:#4A3300;font-weight:900;font-size:23px;line-height:1;
+    box-shadow:0 5px 0 #DCA619, 0 10px 20px rgba(255,201,60,.35);
+    transform-origin:center;
+  }
+  .star-pill .s-ico{font-size:22px;transform:translateY(2px)}
+  .star-pill small{font-size:12px;font-weight:800;color:#7A5A12;opacity:.9}
+  .star-pill.pop{animation:pillPop .5s cubic-bezier(.3,1.6,.5,1)}
+  @keyframes pillPop{0%{transform:scale(1)}35%{transform:scale(1.16) rotate(-2deg)}70%{transform:scale(.97)}100%{transform:scale(1)}}
+  .icon-btn{
+    width:44px;height:44px;flex:none;border-radius:14px;border:1.5px solid rgba(255,255,255,.28);
+    background:rgba(255,255,255,.13);color:#fff;font-size:20px;line-height:1;
+    display:grid;place-items:center;cursor:pointer;position:relative;
+    transition:background .2s, transform .12s;
+    -webkit-tap-highlight-color:transparent;
+    user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation;
+  }
+  .icon-btn:hover{background:rgba(255,255,255,.22)}
+  .icon-btn:active{transform:scale(.94)}
+  .icon-btn.pressing{animation:holdPulse .7s ease-in-out infinite;background:rgba(255,201,60,.28);border-color:#FFD35C}
+  @keyframes holdPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,201,60,.55)}50%{box-shadow:0 0 0 8px rgba(255,201,60,0)}}
+  body.parent #lockBtn{background:linear-gradient(150deg,#FFE9A8,#FFCE4F);color:#4A3300;border-color:#FFE29A}
+
+  /* ---------------- tabs ---------------- */
+  .tabs{
+    display:flex;justify-content:center;gap:8px;
+    padding:9px clamp(14px,2.6vw,28px);
+    background:rgba(255,248,238,.93);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+    border-bottom:1px solid var(--line);
+  }
+  .tab{
+    flex:0 1 250px;display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    padding:10px 18px;border-radius:999px;border:2px solid transparent;
+    background:#fff;color:#5C6285;font-weight:900;font-size:15.5px;
+    box-shadow:0 2px 8px rgba(27,42,91,.07);cursor:pointer;
+    transition:transform .12s, background .2s, color .2s;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .tab:active{transform:scale(.97)}
+  .tab.active{background:linear-gradient(140deg,var(--navy-2),var(--navy));color:#fff;box-shadow:0 6px 16px rgba(27,42,91,.28)}
+  .tab-badge{
+    display:none;min-width:20px;height:20px;padding:0 6px;border-radius:999px;
+    background:#FF7A9C;color:#fff;font-size:11.5px;font-weight:900;
+    place-items:center;
+  }
+  .tab-badge.on{display:inline-grid}
+
+  /* ---------------- layout ---------------- */
+  main{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:16px clamp(14px,2.6vw,28px) 48px}
+  .view-head{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:12px}
+  .view-head h2{font-size:23px;font-weight:900;letter-spacing:-.03em;display:flex;align-items:center;gap:8px}
+  .view-head .sub{font-size:12.5px;font-weight:700;color:var(--muted);margin-top:3px}
+  .progress{display:flex;align-items:center;gap:10px;flex:none}
+  .bar{width:160px;height:11px;border-radius:999px;background:#E7EAF6;overflow:hidden;box-shadow:inset 0 1px 2px rgba(27,42,91,.10)}
+  .bar i{display:block;height:100%;width:0%;border-radius:999px;background:linear-gradient(90deg,#FFD35C,#FF9F45);transition:width .5s cubic-bezier(.2,.9,.3,1.2)}
+  .progress span{font-size:13px;font-weight:900;color:#4C5580;white-space:nowrap}
+
+  .grid{display:grid;gap:14px}
+  .missions{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .rewards{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:22px}
+  /* ---------------- mission cards ---------------- */
+  .mission{
+    position:relative;display:flex;flex-direction:column;gap:8px;
+    min-height:198px;padding:16px 16px 13px;
+    border-radius:var(--radius);background:#fff;
+    border:2px solid #fff;box-shadow:var(--shadow);
+    cursor:pointer;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+    transition:transform .16s ease, box-shadow .2s, border-color .2s, background .25s;
+  }
+  .mission::before{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:radial-gradient(130px 100px at 88% 0%, rgba(255,201,60,.20), transparent 72%);
+  }
+  .mission:hover{transform:translateY(-3px);box-shadow:0 16px 32px rgba(27,42,91,.14), 0 3px 8px rgba(27,42,91,.08)}
+  .mission:active{transform:scale(.972)}
+  .mission:focus-visible{outline:3px solid #FFC93C;outline-offset:3px}
+  .mission.done{background:linear-gradient(160deg,#F4FFF9,#EAF5FF);border-color:#BDEBD9}
+  .mission.done:hover{transform:none}
+  .m-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;position:relative;z-index:1}
+  .m-emoji{
+    width:60px;height:60px;border-radius:19px;display:grid;place-items:center;font-size:31px;
+    background:linear-gradient(145deg,#FFF3D8,#FFE4F1);
+    box-shadow:inset 0 -3px 0 rgba(27,42,91,.06);
+    flex:none;
+  }
+  .mission.done .m-emoji{background:linear-gradient(145deg,#DEF7EC,#DCEEFF)}
+  .m-chip{
+    flex:none;font-size:15px;font-weight:900;color:#7A4B00;
+    background:linear-gradient(145deg,#FFEDB2,#FFD264);
+    padding:6px 11px;border-radius:999px;box-shadow:0 3px 0 #E9B62B;
+  }
+  .done-badge{
+    display:none;flex:none;align-items:center;gap:4px;
+    font-size:12.5px;font-weight:900;color:#1E7A5C;
+    background:#CFF3E5;border:1.5px solid #8EDDBF;border-radius:999px;padding:5px 10px;
+    transform:rotate(3deg);
+  }
+  .done-badge::before{content:"✓";font-size:12px}
+  .mission.done .m-chip{display:none}
+  .mission.done .done-badge{display:inline-flex}
+  .m-title{font-size:20px;font-weight:900;letter-spacing:-.02em;line-height:1.28;position:relative;z-index:1;word-break:keep-all;margin-top:2px}
+  .mission.done .m-title{color:#2F6E58}
+  .m-foot{margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;z-index:1;min-height:28px}
+  .m-hint{
+    font-size:11.5px;font-weight:900;color:#A9801F;letter-spacing:-.01em;
+    background:#FFF7E0;border:1.5px solid #FFE9B5;border-radius:999px;padding:6px 10px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
+  }
+  .mission.done .m-hint{display:none}
+  .undo{
+    display:none;align-items:center;gap:4px;
+    border:1.5px solid #C9D2EE;background:#fff;color:#5C6285;
+    font-size:12px;font-weight:900;border-radius:999px;padding:6px 10px;cursor:pointer;
+  }
+  .mission.done .undo{display:inline-flex}
+  .undo:hover{background:#F1F4FF;color:#2A3F86}
+  .card-tools{display:none;align-items:center;gap:5px;margin-left:auto}
+  body.parent .card-tools{display:flex}
+  .tool{
+    width:30px;height:30px;border-radius:10px;border:1.5px solid #E3E7F5;background:#fff;
+    font-size:14px;display:grid;place-items:center;cursor:pointer;line-height:1;
+  }
+  .tool:hover{background:#F6F8FF;border-color:#C9D2EE}
+
+  /* star stamp */
+  .stamp-star{
+    position:absolute;left:50%;top:40%;z-index:5;width:92px;height:92px;
+    pointer-events:none;filter:drop-shadow(0 10px 16px rgba(240,160,20,.45));
+    animation:stampIn .95s cubic-bezier(.2,1.2,.4,1) forwards;
+  }
+  @keyframes stampIn{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(2.3) rotate(-28deg)}
+    32%{opacity:1;transform:translate(-50%,-50%) scale(.88) rotate(-8deg)}
+    48%{transform:translate(-50%,-50%) scale(1.06) rotate(-4deg)}
+    64%{opacity:1;transform:translate(-50%,-50%) scale(.99) rotate(-6deg)}
+    82%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(-6deg)}
+    100%{opacity:0;transform:translate(-50%,-50%) scale(.8) rotate(-6deg)}
+  }
+  .stamp-ring{
+    position:absolute;left:50%;top:40%;width:96px;height:96px;border-radius:50%;
+    border:4px solid rgba(255,201,60,.85);z-index:4;pointer-events:none;
+    animation:ringOut .75s ease-out forwards;
+  }
+  @keyframes ringOut{0%{opacity:.9;transform:translate(-50%,-50%) scale(.35)}100%{opacity:0;transform:translate(-50%,-50%) scale(2.5)}}
+  .spark{
+    position:absolute;left:50%;top:40%;z-index:6;pointer-events:none;
+    width:11px;height:11px;
+    background:radial-gradient(circle at 50% 38%,#FFFBDF,#FFD35C 62%,#FFB01F 100%);
+    clip-path:polygon(50% 0%,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0% 50%,39% 39%);
+    animation:sparkOut .85s ease-out forwards;
+  }
+  @keyframes sparkOut{
+    0%{opacity:0;transform:translate(-50%,-50%) scale(.3)}
+    22%{opacity:1}
+    100%{opacity:0;transform:translate(calc(-50% + var(--tx)), calc(-50% + var(--ty))) scale(1.15) rotate(150deg)}
+  }
+  .float-star{
+    position:absolute;left:50%;top:30%;z-index:6;pointer-events:none;
+    font-size:21px;font-weight:900;color:var(--gold-deep);
+    text-shadow:0 2px 0 #fff, 0 0 10px rgba(255,255,255,.9);
+    animation:floatUp 1.15s cubic-bezier(.2,.8,.3,1) forwards;white-space:nowrap;
+  }
+  @keyframes floatUp{
+    0%{opacity:0;transform:translate(-50%,12px) scale(.75)}
+    22%{opacity:1}
+    100%{opacity:0;transform:translate(-50%,-84px) scale(1.12)}
+  }
+
+  /* ---------------- add tile ---------------- */
+  .add-tile{
+    display:none;align-items:center;justify-content:center;gap:8px;
+    min-height:198px;border-radius:var(--radius);
+    border:3px dashed rgba(27,42,91,.20);background:rgba(255,255,255,.55);
+    color:#5C6285;font-weight:900;font-size:16px;cursor:pointer;
+    transition:background .2s, border-color .2s, color .2s;
+    font-family:inherit;
+  }
+  body.parent .add-tile{display:flex}
+  .add-tile:hover{background:#fff;border-color:var(--navy-2);color:var(--navy)}
+
+  /* ---------------- parent banner ---------------- */
+  .parent-banner{
+    display:none;align-items:center;gap:10px 16px;flex-wrap:wrap;
+    padding:11px 16px;border-radius:18px;margin-bottom:14px;
+    background:linear-gradient(135deg,#FFF6DA,#FFEAF3);
+    border:2px solid #FFD98A;box-shadow:0 6px 16px rgba(255,201,60,.18);
+  }
+  body.parent .parent-banner{display:flex}
+  .parent-banner .pb-title{font-size:14.5px;font-weight:900;color:#7A4B00;display:flex;align-items:center;gap:6px}
+  .pb-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+  .pb-label{font-size:12px;font-weight:900;color:#8A6A2A}
+  .mini{
+    border:1.5px solid #F0D79A;background:#fff;color:#6B4C12;
+    font-size:12.5px;font-weight:900;border-radius:999px;padding:6px 11px;cursor:pointer;
+    transition:background .15s, transform .1s;
+  }
+  .mini:hover{background:#FFF7E3}
+  .mini:active{transform:scale(.96)}
+  .mini.danger{background:#FFEDF1;border-color:#FFC1CF;color:#B23B58}
+  .mini.danger:hover{background:#FFE1E8}
+  .parent-banner .pb-exit{margin-left:auto}
+
+  /* ---------------- reward cards ---------------- */
+  .reward{
+    position:relative;display:flex;flex-direction:column;gap:8px;
+    padding:16px;border-radius:var(--radius);background:#fff;
+    border:2px solid #fff;box-shadow:var(--shadow);
+    min-height:196px;
+  }
+  .reward::before{
+    content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+    background:radial-gradient(150px 110px at 100% 0%, rgba(207,201,255,.28), transparent 70%);
+  }
+  .r-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;position:relative;z-index:1}
+  .r-emoji{
+    width:64px;height:64px;border-radius:21px;display:grid;place-items:center;font-size:33px;
+    background:linear-gradient(145deg,#FFF0CF,#FFDCEC);box-shadow:inset 0 -3px 0 rgba(27,42,91,.06);flex:none;
+  }
+  .r-cost{
+    flex:none;font-size:16px;font-weight:900;color:#7A4B00;
+    background:linear-gradient(145deg,#FFEDB2,#FFD264);
+    padding:7px 12px;border-radius:999px;box-shadow:0 3px 0 #E9B62B;white-space:nowrap;
+  }
+  .reward h3{font-size:19px;font-weight:900;letter-spacing:-.02em;line-height:1.3;position:relative;z-index:1;word-break:keep-all}
+  .r-sub{font-size:12px;font-weight:700;color:var(--muted);position:relative;z-index:1}
+  .r-foot{margin-top:auto;display:flex;align-items:center;gap:8px;position:relative;z-index:1}
+  .btn{
+    border:0;border-radius:14px;font-weight:900;font-size:14.5px;padding:11px 16px;cursor:pointer;
+    transition:transform .12s, box-shadow .15s, background .2s;
+    font-family:inherit;-webkit-tap-highlight-color:transparent;
+  }
+  .btn:active{transform:translateY(2px)}
+  .btn.primary{
+    flex:1;color:#fff;background:linear-gradient(145deg,#33499A,var(--navy));
+    box-shadow:0 5px 0 #101A40, 0 10px 18px rgba(27,42,91,.22);
+  }
+  .btn.primary:hover{background:linear-gradient(145deg,#3D56B2,#22346E)}
+  .btn.primary:active{box-shadow:0 2px 0 #101A40}
+  .btn.primary:disabled{
+    background:#EDEFF7;color:#A7ADC8;box-shadow:none;cursor:not-allowed;transform:none;
+  }
+  .btn.ghost{background:#F1F4FF;color:#3F4A7C;box-shadow:none;border:1.5px solid #DFE4F5}
+  .btn.ghost:hover{background:#E7ECFF}
+  .reward .card-tools{margin-left:0}
+
+  /* ---------------- history ---------------- */
+  .history h2{font-size:19px;font-weight:900;display:flex;align-items:center;gap:8px;margin-bottom:10px}
+  .history h2 .count{font-size:12px;font-weight:900;color:#5C6285;background:#EEF1FB;border-radius:999px;padding:3px 9px}
+  .coupon-list{display:flex;flex-direction:column;gap:8px}
+  .coupon-row{
+    display:flex;align-items:center;gap:11px;min-width:0;
+    background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:10px 12px;
+    box-shadow:0 3px 10px rgba(27,42,91,.05);
+  }
+  .cr-emoji{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;font-size:21px;background:#FFF4DE}
+  .cr-main{min-width:0;flex:1}
+  .cr-main b{display:block;font-size:14.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .cr-code{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body:not(.parent) [data-delcoupon]{display:none}
+  .cr-status{
+    flex:none;font-size:11.5px;font-weight:900;border-radius:999px;padding:5px 10px;
+    background:#EAF7F1;color:#1E7A5C;border:1.5px solid #B6E6D2;
+  }
+  .cr-status.wait{background:#FFF4DA;color:#8A6100;border-color:#F4DCA0}
+  .coupon-row .mini{flex:none}
+  .coupon-row .tool{flex:none}
+  .empty{
+    text-align:center;padding:22px 16px;border-radius:18px;
+    background:rgba(255,255,255,.7);border:2px dashed rgba(27,42,91,.16);
+    color:var(--muted);font-size:13.5px;font-weight:800;line-height:1.6;
+  }
+  .empty .big{font-size:26px;display:block;margin-bottom:6px}
+
+  /* ---------------- how it works ---------------- */
+  .loop{
+    display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;
+    margin-top:18px;padding:16px 14px;border-radius:22px;
+    background:rgba(255,255,255,.72);border:2px dashed rgba(27,42,91,.14);
+  }
+  .loop-step{
+    display:flex;align-items:center;gap:7px;
+    font-size:14.5px;font-weight:900;color:#3F4A7C;
+    background:#fff;border-radius:999px;padding:9px 15px;
+    box-shadow:0 3px 10px rgba(27,42,91,.07);
+  }
+  .loop-step span{font-size:19px;line-height:1}
+  .loop-arrow{color:#B9C1DC;font-weight:900;font-size:17px}
+
+  /* ---------------- modal ---------------- */
+  .modal{
+    position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:18px;
+    background:rgba(14,22,50,.55);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+    animation:fadeIn .18s ease-out;
+  }
+  .modal[hidden]{display:none}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .sheet{
+    width:min(460px,94vw);max-height:90dvh;overflow:auto;
+    background:#fff;border-radius:26px;padding:22px;box-shadow:var(--shadow-lg);
+    animation:sheetIn .26s cubic-bezier(.2,1.2,.4,1);
+  }
+  @keyframes sheetIn{from{opacity:0;transform:translateY(16px) scale(.96)}to{opacity:1;transform:none}}
+  .sheet h3{font-size:19px;font-weight:900;letter-spacing:-.02em;margin-bottom:4px}
+  .sheet .desc{font-size:13px;font-weight:700;color:var(--muted);line-height:1.55;margin-bottom:14px}
+  .sheet-actions{display:flex;gap:8px;margin-top:16px}
+  .sheet-actions .btn{flex:1}
+  .btn.danger{flex:1;color:#fff;background:linear-gradient(145deg,#E4677F,#C23C58);box-shadow:0 5px 0 #93233B}
+  .btn.danger:active{box-shadow:0 2px 0 #93233B}
+
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12px;font-weight:900;color:#5C6285;margin-bottom:5px;letter-spacing:-.01em}
+  .field input{
+    width:100%;padding:12px 14px;border-radius:14px;border:2px solid #E3E7F5;background:#FBFBFF;
+    font-family:inherit;font-size:16px;font-weight:800;color:var(--ink);
+    -webkit-appearance:none;appearance:none;
+  }
+  .field input:focus{outline:none;border-color:#8FA2E8;background:#fff;box-shadow:0 0 0 4px rgba(143,162,232,.18)}
+  .emoji-picker{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+  .emoji-picker button{
+    width:38px;height:38px;border-radius:12px;border:2px solid #EDF0FA;background:#FBFBFF;
+    font-size:19px;line-height:1;display:grid;place-items:center;cursor:pointer;
+  }
+  .emoji-picker button.sel{border-color:#FFC93C;background:#FFF8E4;box-shadow:0 0 0 3px rgba(255,201,60,.18)}
+  .quiz-q{
+    font-size:34px;font-weight:900;letter-spacing:.02em;text-align:center;
+    padding:16px 0 6px;color:var(--navy);font-variant-numeric:tabular-nums;
+  }
+  .quiz-input{
+    width:100%;padding:14px;border-radius:16px;border:2px solid #E3E7F5;background:#FBFBFF;
+    font-family:inherit;font-size:24px;font-weight:900;text-align:center;letter-spacing:.12em;
+    -webkit-appearance:none;appearance:none;
+  }
+  .quiz-input:focus{outline:none;border-color:#8FA2E8;background:#fff;box-shadow:0 0 0 4px rgba(143,162,232,.18)}
+  .quiz-error{color:#C23C58;font-size:12.5px;font-weight:900;text-align:center;margin-top:8px;min-height:18px}
+  .shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}50%{transform:translateX(6px)}75%{transform:translateX(-4px)}}
+
+  /* ---------------- coupon ---------------- */
+  .coupon-sheet{background:transparent;box-shadow:none;padding:0;width:min(520px,94vw);max-height:none;overflow:visible;display:flex;flex-direction:column;gap:14px;align-items:center}
+  .coupon{
+    width:100%;position:relative;overflow:hidden;
+    background:
+      radial-gradient(600px 200px at 0% 0%, #FFFDF6, transparent 70%),
+      linear-gradient(160deg,#FFFCF3,#FFEFD2 70%,#FFE4C2);
+    border:2.5px dashed rgba(190,140,40,.55);
+    border-radius:24px;padding:20px 22px 18px;
+    box-shadow:0 22px 50px rgba(16,26,64,.35);
+  }
+  .coupon::before,.coupon::after{
+    content:"";position:absolute;width:22px;height:22px;border-radius:50%;
+    background:rgba(14,22,50,.55);top:58%;
+  }
+  .coupon::before{left:-12px}
+  .coupon::after{right:-12px}
+  .c-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .c-brand{font-size:12px;font-weight:900;letter-spacing:.14em;color:#9A6E12;display:flex;align-items:center;gap:6px}
+  .c-badge{font-size:10px;font-weight:900;letter-spacing:.12em;color:#fff;background:#C98A17;border-radius:6px;padding:3px 7px}
+  .c-main{display:flex;align-items:center;gap:14px;margin:14px 0 12px}
+  .c-emoji{
+    width:74px;height:74px;flex:none;border-radius:22px;display:grid;place-items:center;font-size:39px;
+    background:#fff;box-shadow:0 6px 16px rgba(180,120,20,.18);border:2px solid #FFE7B4;
+  }
+  .c-main h3{font-size:24px;font-weight:900;letter-spacing:-.03em;line-height:1.22;color:#4A3300;word-break:keep-all}
+  .c-main p{font-size:12.5px;font-weight:800;color:#A2761C;margin-top:4px}
+  .c-code{
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+    border-top:2px dashed rgba(190,140,40,.35);padding-top:11px;
+  }
+  .c-code span{font-size:11px;font-weight:900;color:#A2761C;letter-spacing:.06em}
+  .c-code b{font-size:15px;font-weight:900;letter-spacing:.05em;color:#4A3300;font-variant-numeric:tabular-nums}
+  .c-foot{margin-top:9px;font-size:12px;font-weight:800;color:#8A6A2A;text-align:center}
+  .coupon-actions{display:flex;gap:8px;width:100%}
+  .coupon-actions .btn{flex:1}
+  .coupon-actions .btn.ghost{background:rgba(255,255,255,.92)}
+  .confetti-layer{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
+  .confetti{
+    position:absolute;top:-20px;width:9px;height:14px;border-radius:2px;opacity:.95;
+    animation:fall linear forwards;
+  }
+  @keyframes fall{
+    0%{transform:translate3d(0,-10vh,0) rotate(0)}
+    100%{transform:translate3d(var(--dx),110vh,0) rotate(720deg)}
+  }
+
+  /* ---------------- toast ---------------- */
+  .toasts{
+    position:fixed;left:50%;bottom:max(22px, env(safe-area-inset-bottom));transform:translateX(-50%);
+    z-index:95;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;
+    width:max-content;max-width:92vw;
+  }
+  .toast{
+    background:rgba(24,34,74,.95);color:#fff;padding:10px 18px;border-radius:999px;
+    font-size:13.5px;font-weight:900;letter-spacing:-.01em;box-shadow:0 10px 24px rgba(16,26,64,.3);
+    animation:toastIn .26s cubic-bezier(.2,1.2,.4,1);
+    text-align:center;
+  }
+  @keyframes toastIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+
+  /* ---------------- footer ---------------- */
+  .tip{
+    margin-top:14px;font-size:12px;font-weight:800;color:#8A90B0;
+    display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+  }
+  .tip b{color:#5C6285}
+
+  /* ---------------- responsive ---------------- */
+  @media (min-width:921px){
+    .missions{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .coupon-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (min-width:1000px){
+    .rewards{grid-template-columns:repeat(4,minmax(0,1fr))}
+  }
+  @media (max-width:920px){
+    .missions{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .brand-text h1{font-size:19px}
+  }
+  @media (max-width:760px){
+    .rewards{grid-template-columns:1fr}
+    .reward{min-height:0}
+  }
+  @media (min-width:1000px){
+    .reward{padding:14px;min-height:196px}
+    .reward h3{font-size:18px}
+    .r-emoji{width:56px;height:56px;border-radius:19px;font-size:29px}
+    .r-cost{font-size:14px;padding:6px 10px}
+  }
+  @media (min-width:921px) and (min-height:700px){
+    .mission,.add-tile{min-height:226px}
+  }
+  @media (max-width:560px){
+    .topbar{padding:9px 14px;padding-top:max(9px, env(safe-area-inset-top));gap:8px}
+    .brand-badge{width:40px;height:40px;border-radius:14px;font-size:21px}
+    .brand-text h1{font-size:17px}
+    .brand-text p{display:none}
+    .star-pill{font-size:20px;padding:6px 12px 7px;gap:4px}
+    .star-pill .s-ico{font-size:18px}
+    .star-pill small{font-size:10.5px}
+    .hud{gap:6px}
+    .icon-btn{width:38px;height:38px;border-radius:12px;font-size:17px}
+    .tab{font-size:13.5px;padding:9px 10px}
+    main{padding:13px 12px 40px}
+    .view-head h2{font-size:20px}
+    .bar{width:110px}
+    .missions{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+    .mission{min-height:0;padding:12px 12px 10px;border-radius:22px}
+    .m-emoji{width:48px;height:48px;border-radius:16px;font-size:25px}
+    .m-title{font-size:15.5px}
+    .m-chip{font-size:12.5px;padding:5px 8px;box-shadow:0 2px 0 #E9B62B}
+    .done-badge{font-size:10.5px;padding:4px 7px}
+    .m-hint{font-size:10px;padding:5px 8px}
+    .undo{font-size:11px;padding:5px 8px}
+    .add-tile{min-height:140px;font-size:13.5px}
+    .stamp-star{font-size:56px}
+    .reward{padding:14px;border-radius:22px}
+    .r-emoji{width:54px;height:54px;border-radius:17px;font-size:28px}
+    .reward h3{font-size:17px}
+    .r-cost{font-size:14px;padding:6px 10px}
+    .coupon{padding:16px}
+    .c-main h3{font-size:20px}
+    .c-emoji{width:62px;height:62px;font-size:32px}
+    .parent-banner{padding:10px 12px;gap:8px}
+    .parent-banner .pb-exit{margin-left:0}
+  }
+  @media (max-height:520px) and (orientation:landscape){
+    .brand-text p{display:none}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
+  }
+</style>
+</head>
+<body>
+
+<div class="top-shell">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-badge" aria-hidden="true">🚀</span>
+      <div class="brand-text">
+        <h1>도하의 별 모으기</h1>
+        <p id="dayLine">오늘도 별을 모아 볼까? ✨</p>
+      </div>
+    </div>
+    <div class="hud">
+      <div class="star-pill" id="starPill" aria-live="polite" aria-atomic="true">
+        <span class="s-ico" aria-hidden="true">⭐</span><span id="starCount">0</span><small>개</small>
+      </div>
+      <button class="icon-btn" id="muteBtn" type="button" aria-pressed="false" title="소리 켜기/끄기" aria-label="소리 켜기/끄기">🔊</button>
+      <button class="icon-btn" id="lockBtn" type="button" aria-pressed="false" title="부모 모드 (3초 꾹)" aria-label="부모 모드 열기 (3초 길게 누르기)">🔒</button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist" aria-label="화면 선택">
+    <button class="tab active" id="tabMissions" type="button" role="tab" aria-selected="true" aria-controls="view-missions" data-view="missions">🌞 오늘의 미션</button>
+    <button class="tab" id="tabShop" type="button" role="tab" aria-selected="false" aria-controls="view-shop" data-view="shop">🎁 소원권 상점 <span class="tab-badge" id="shopBadge">0</span></button>
+  </nav>
+</div>
+
+<main>
+  <div class="parent-banner" id="parentBanner">
+    <span class="pb-title">🔓 부모 모드 켜짐</span>
+    <div class="pb-tools">
+      <span class="pb-label">별 조정</span>
+      <button class="mini" type="button" data-adj="-1">−1</button>
+      <button class="mini" type="button" data-adj="1">+1</button>
+      <button class="mini" type="button" data-adj="5">+5</button>
+      <button class="mini" type="button" data-adj="10">+10</button>
+    </div>
+    <button class="mini danger" id="resetBtn" type="button">전체 초기화</button>
+    <button class="mini pb-exit" id="parentExit" type="button">부모 모드 끄기</button>
+  </div>
+
+  <!-- ===== 오늘의 미션 ===== -->
+  <section class="view" id="view-missions" role="tabpanel" aria-labelledby="tabMissions">
+    <div class="view-head">
+      <div>
+        <h2>🌞 오늘의 미션</h2>
+        <p class="sub" id="todayEarn">오늘 모은 별 0개 · 자정이 지나면 미션이 새로 열려요</p>
+      </div>
+      <div class="progress">
+        <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" id="progBarWrap"><i id="progBar"></i></div>
+        <span id="progText">0 / 6 완료</span>
+      </div>
+    </div>
+    <div class="grid missions" id="missionGrid"></div>
+    <p class="tip">👆 카드를 톡 누르면 별을 받아요. 잘못 눌렀다면 <b>되돌리기</b>를 눌러요.</p>
+  </section>
+
+  <!-- ===== 소원권 상점 ===== -->
+  <section class="view hidden" id="view-shop" role="tabpanel" aria-labelledby="tabShop">
+    <div class="view-head">
+      <div>
+        <h2>🎁 주말 소원권 상점</h2>
+        <p class="sub" id="shopSub">모은 별로 주말 소원권을 바꿔요</p>
+      </div>
+      <div class="progress">
+        <span id="shopNow">지금 ⭐ 0개</span>
+      </div>
+    </div>
+    <div class="grid rewards" id="rewardGrid"></div>
+
+    <div class="history">
+      <h2>🎟️ 소원권 사용 내역 <span class="count" id="couponCount">0</span></h2>
+      <div class="coupon-list" id="couponList"></div>
+    </div>
+
+    <div class="loop" aria-label="별 모으는 방법">
+      <div class="loop-step"><span aria-hidden="true">🌞</span>미션 완료</div>
+      <span class="loop-arrow" aria-hidden="true">→</span>
+      <div class="loop-step"><span aria-hidden="true">⭐</span>별 모으기</div>
+      <span class="loop-arrow" aria-hidden="true">→</span>
+      <div class="loop-step"><span aria-hidden="true">🎁</span>소원권 교환</div>
+    </div>
+    <p class="tip">💡 소원권을 받으면 <b>부모님께 보여 주고</b> 함께 사용해요.</p>
+  </section>
+</main>
+
+<!-- ===== confirm modal ===== -->
+<div class="modal" id="confirmModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <h3 id="confirmTitle">확인</h3>
+    <p class="desc" id="confirmDesc"></p>
+    <div class="sheet-actions">
+      <button class="btn ghost" id="confirmCancel" type="button">취소</button>
+      <button class="btn primary" id="confirmOk" type="button">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== quiz modal (부모 잠금) ===== -->
+<div class="modal" id="quizModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="quizTitle">
+    <h3 id="quizTitle">🔐 부모님 확인</h3>
+    <p class="desc">어른만 들어올 수 있어요. 계산을 맞히면 부모 모드가 열려요.</p>
+    <div class="quiz-q" id="quizQ">14 × 6 = ?</div>
+    <input class="quiz-input" id="quizInput" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="정답 입력">
+    <p class="quiz-error" id="quizError"></p>
+    <div class="sheet-actions">
+      <button class="btn ghost" id="quizCancel" type="button">취소</button>
+      <button class="btn primary" id="quizOk" type="button">확인</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== edit modal ===== -->
+<div class="modal" id="editModal" hidden>
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+    <h3 id="editTitle">미션 고치기</h3>
+    <p class="desc" id="editDesc">이름과 별 개수를 정해 주세요.</p>
+    <div class="field">
+      <label for="editEmoji">이모지</label>
+      <div class="emoji-picker" id="emojiPicker"></div>
+      <input id="editEmoji" type="text" maxlength="4" aria-label="이모지 직접 입력">
+    </div>
+    <div class="field">
+      <label for="editName">이름</label>
+      <input id="editName" type="text" maxlength="24" placeholder="예: 책 20분 읽기">
+    </div>
+    <div class="field">
+      <label for="editStars" id="editStarsLabel">받을 별 개수</label>
+      <input id="editStars" type="number" min="1" max="99" step="1" inputmode="numeric">
+    </div>
+    <div class="sheet-actions">
+      <button class="btn ghost" id="editCancel" type="button">취소</button>
+      <button class="btn primary" id="editSave" type="button">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== coupon modal ===== -->
+<div class="modal" id="couponModal" hidden>
+  <div class="coupon-sheet" role="dialog" aria-modal="true" aria-labelledby="couponTitle">
+    <div class="coupon" id="couponCard"></div>
+    <div class="coupon-actions">
+      <button class="btn ghost" id="couponClose" type="button">닫기</button>
+      <button class="btn primary" id="couponUse" type="button">사용 완료로 기록</button>
+    </div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+<div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
+
+<noscript><p style="padding:20px;font-weight:800">이 앱을 쓰려면 브라우저에서 자바스크립트를 켜 주세요.</p></noscript>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     기본 데이터
+     ============================================================ */
+  var LS_KEY = 'doha-star-board-v1';
+
+  var DEFAULT_MISSIONS = [
+    { id: 'm1', emoji: '📚', title: '책 20분 읽기', stars: 1 },
+    { id: 'm2', emoji: '✏️', title: '숙제 끝내기', stars: 2 },
+    { id: 'm3', emoji: '🧹', title: '내 방 정리하기', stars: 1 },
+    { id: 'm4', emoji: '🪥', title: '밤 양치 꼼꼼히', stars: 1 },
+    { id: 'm5', emoji: '🏃', title: '줄넘기 100개', stars: 2 },
+    { id: 'm6', emoji: '🎒', title: '내일 준비물 챙기기', stars: 1 }
+  ];
+
+  var DEFAULT_REWARDS = [
+    { id: 'r1', emoji: '🍗', title: '60계 크크크치킨 파티', cost: 10, sub: '주말에 온 가족이 함께!' },
+    { id: 'r2', emoji: '🎭', title: '주말 공연·영화 나들이', cost: 15, sub: '보고 싶은 걸 골라요' },
+    { id: 'r3', emoji: '🎲', title: '아빠랑 보드게임 한 판', cost: 8, sub: '이기는 사람이 간식 선택!' },
+    { id: 'r4', emoji: '🎮', title: '자유 게임 30분 추가', cost: 6, sub: '주말에 30분 더!' }
+  ];
+
+  var EMOJI_MISSION = ['📚','✏️','🧹','🪥','🏃','🎒','🎹','🎨','🧩','📝','🧸','🍎','💧','🌱','🐶','🚀','⭐','🎧','🧦','🛏️','🥕','🎯','🧮','🗣️'];
+  var EMOJI_REWARD = ['🍗','🎭','🎲','🎮','🍦','🍿','🎡','🚲','🏊','🎤','🎬','🍕','🧁','🎁','🛒','🚀','🏕️','🎳','📚','🧩'];
+
+  /* ============================================================
+     유틸
+     ============================================================ */
+  function $(sel, root) { return (root || document).querySelector(sel); }
+  function $$(sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function uid() { return 'x' + Math.random().toString(36).slice(2, 9); }
+  function pad2(n) { return String(n).padStart(2, '0'); }
+  function todayKey(d) {
+    d = d || new Date();
+    return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  }
+  function clampInt(v, min, max, fallback) {
+    var n = parseInt(v, 10);
+    if (!isFinite(n)) return fallback;
+    return Math.min(max, Math.max(min, n));
+  }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function reduceMotion() {
+    return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  }
+  function koreanDate(d) {
+    var days = ['일', '월', '화', '수', '목', '금', '토'];
+    d = d || new Date();
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + days[d.getDay()] + '요일';
+  }
+  function shortDate(iso) {
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return '';
+    return (d.getMonth() + 1) + '월 ' + d.getDate() + '일';
+  }
+
+  /* ============================================================
+     상태
+     ============================================================ */
+  function defaults() {
+    return {
+      v: 1,
+      stars: 0,
+      date: todayKey(),
+      muted: false,
+      missions: DEFAULT_MISSIONS.map(function (m) { return Object.assign({}, m); }),
+      rewards: DEFAULT_REWARDS.map(function (r) { return Object.assign({}, r); }),
+      completed: {},
+      coupons: []
+    };
+  }
+
+  var state = loadState();
+  var storageOK = true;
+
+  function loadState() {
+    var raw = null;
+    try { raw = localStorage.getItem(LS_KEY); } catch (e) { storageOK = false; }
+    if (!raw) return defaults();
+    var parsed = null;
+    try { parsed = JSON.parse(raw); } catch (e) { parsed = null; }
+    return normalize(parsed);
+  }
+
+  function normalize(s) {
+    var def = defaults();
+    if (!s || typeof s !== 'object') return def;
+
+    var missions = def.missions;
+    if (Array.isArray(s.missions)) {
+      missions = s.missions.filter(function (m) { return m && typeof m === 'object'; }).map(function (m) {
+        return {
+          id: String(m.id || uid()),
+          emoji: String(m.emoji || '⭐').slice(0, 8),
+          title: String(m.title || '미션').slice(0, 40),
+          stars: clampInt(m.stars, 1, 99, 1)
+        };
+      });
+    }
+
+    var rewards = def.rewards;
+    if (Array.isArray(s.rewards)) {
+      rewards = s.rewards.filter(function (r) { return r && typeof r === 'object'; }).map(function (r) {
+        return {
+          id: String(r.id || uid()),
+          emoji: String(r.emoji || '🎁').slice(0, 8),
+          title: String(r.title || '소원권').slice(0, 40),
+          cost: clampInt(r.cost, 1, 99, 5),
+          sub: String(r.sub || '').slice(0, 60)
+        };
+      });
+    }
+
+    var completed = {};
+    if (s.completed && typeof s.completed === 'object') {
+      Object.keys(s.completed).forEach(function (k) { if (s.completed[k]) completed[k] = true; });
+    }
+
+    var coupons = [];
+    if (Array.isArray(s.coupons)) {
+      coupons = s.coupons.filter(function (c) { return c && typeof c === 'object'; }).map(function (c) {
+        return {
+          id: String(c.id || uid()),
+          emoji: String(c.emoji || '🎁').slice(0, 8),
+          title: String(c.title || '소원권').slice(0, 40),
+          cost: clampInt(c.cost, 1, 99, 1),
+          code: String(c.code || 'DH-000000-00'),
+          issuedAt: String(c.issuedAt || new Date().toISOString()),
+          used: !!c.used,
+          usedAt: c.usedAt ? String(c.usedAt) : null
+        };
+      });
+    }
+
+    return {
+      v: 1,
+      stars: Math.max(0, clampInt(s.stars, 0, 9999, 0)),
+      date: typeof s.date === 'string' ? s.date : todayKey(),
+      muted: !!s.muted,
+      missions: missions,
+      rewards: rewards,
+      completed: completed,
+      coupons: coupons
+    };
+  }
+
+  var saveTimer = null;
+  function save() {
+    if (!storageOK) return;
+    try {
+      localStorage.setItem(LS_KEY, JSON.stringify(state));
+    } catch (e) {
+      storageOK = false;
+      toast('저장 공간을 쓸 수 없어요. 화면을 닫으면 기록이 사라질 수 있어요.');
+    }
+  }
+
+  function checkDayRollover(silent) {
+    var key = todayKey();
+    if (state.date === key) return false;
+    state.date = key;
+    state.completed = {};
+    save();
+    renderAll();
+    if (!silent) toast('새로운 하루! 미션이 다시 열렸어요 ✨');
+    return true;
+  }
+
+  /* ============================================================
+     효과음 (Web Audio API)
+     ============================================================ */
+  var audioCtx = null;
+  function ac() {
+    if (state.muted) return null;
+    try {
+      if (!audioCtx) {
+        var C = window.AudioContext || window.webkitAudioContext;
+        if (!C) return null;
+        audioCtx = new C();
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    } catch (e) { return null; }
+  }
+  function tone(opt) {
+    var ctx = ac();
+    if (!ctx) return;
+    var t0 = ctx.currentTime + (opt.delay || 0);
+    var osc = ctx.createOscillator();
+    var gain = ctx.createGain();
+    osc.type = opt.type || 'triangle';
+    osc.frequency.setValueAtTime(opt.freq, t0);
+    if (opt.to) osc.frequency.exponentialRampToValueAtTime(opt.to, t0 + opt.dur);
+    var vol = typeof opt.vol === 'number' ? opt.vol : 0.12;
+    gain.gain.setValueAtTime(0.0001, t0);
+    gain.gain.exponentialRampToValueAtTime(vol, t0 + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t0 + opt.dur);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t0);
+    osc.stop(t0 + opt.dur + 0.05);
+  }
+  function sfxStamp() {
+    // 반짝 올라가는 도레미솔 아르페지오
+    var notes = [523.25, 659.25, 783.99, 1046.5];
+    notes.forEach(function (f, i) {
+      tone({ freq: f, delay: i * 0.055, dur: 0.20, type: 'triangle', vol: 0.11 });
+    });
+    tone({ freq: 1567.98, delay: 0.23, dur: 0.32, type: 'sine', vol: 0.05 });
+    tone({ freq: 2093, delay: 0.26, dur: 0.26, type: 'sine', vol: 0.035 });
+  }
+  function sfxUndo() {
+    tone({ freq: 523.25, dur: 0.12, type: 'sine', vol: 0.09, to: 466.16 });
+    tone({ freq: 392, delay: 0.10, dur: 0.16, type: 'sine', vol: 0.08 });
+  }
+  function sfxCoupon() {
+    var seq = [523.25, 659.25, 783.99, 1046.5, 1318.51];
+    seq.forEach(function (f, i) {
+      tone({ freq: f, delay: i * 0.085, dur: 0.26, type: 'triangle', vol: 0.10 });
+      tone({ freq: f * 2, delay: i * 0.085, dur: 0.16, type: 'sine', vol: 0.028 });
+    });
+    tone({ freq: 1046.5, delay: 0.5, dur: 0.55, type: 'sine', vol: 0.06 });
+  }
+  function sfxTick() {
+    tone({ freq: 880, dur: 0.06, type: 'square', vol: 0.04 });
+  }
+  function sfxError() {
+    tone({ freq: 220, dur: 0.14, type: 'sawtooth', vol: 0.05 });
+    tone({ freq: 174.61, delay: 0.12, dur: 0.18, type: 'sawtooth', vol: 0.05 });
+  }
+
+  /* ============================================================
+     토스트 / 모달
+     ============================================================ */
+  function confettiBurst(count) {
+    if (reduceMotion()) return;
+    var layer = $('#confettiLayer');
+    var colors = ['#FFC93C', '#FF8FB1', '#8FE3C8', '#9FB6FF', '#FFB073', '#C9BEFF'];
+    for (var i = 0; i < count; i++) {
+      var p = document.createElement('span');
+      p.className = 'confetti';
+      p.style.left = (Math.random() * 100) + 'vw';
+      p.style.background = colors[Math.floor(Math.random() * colors.length)];
+      p.style.setProperty('--dx', (Math.random() * 140 - 70) + 'px');
+      p.style.animationDuration = (1.4 + Math.random() * 1.1) + 's';
+      p.style.animationDelay = (Math.random() * 0.25) + 's';
+      p.style.width = (6 + Math.random() * 6) + 'px';
+      p.style.height = (9 + Math.random() * 8) + 'px';
+      if (Math.random() > 0.6) p.style.borderRadius = '50%';
+      layer.appendChild(p);
+      (function (el) {
+        setTimeout(function () { el.remove(); }, 3000);
+      })(p);
+    }
+  }
+
+  var toastBox = $('#toasts');
+  function toast(msg) {
+    var el = document.createElement('div');
+    el.className = 'toast';
+    el.textContent = msg;
+    toastBox.appendChild(el);
+    setTimeout(function () {
+      el.style.transition = 'opacity .3s, transform .3s';
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(6px)';
+      setTimeout(function () { el.remove(); }, 320);
+    }, 2000);
+  }
+
+  var lastFocus = null;
+  function openModal(el) {
+    lastFocus = document.activeElement;
+    el.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
+  function closeModal(el) {
+    el.hidden = true;
+    if (!document.querySelector('.modal:not([hidden])')) {
+      document.body.style.overflow = '';
+    }
+    if (lastFocus && document.contains(lastFocus)) {
+      try { lastFocus.focus({ preventScroll: true }); } catch (e) {}
+    }
+    lastFocus = null;
+  }
+  // ESC 로 닫기 (쿠폰 모달도 닫기 가능)
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var open = $$('.modal:not([hidden])');
+    if (!open.length) return;
+    var top = open[open.length - 1];
+    if (top.id === 'confirmModal') { confirmResolve(false); closeModal(top); return; }
+    if (top.id === 'quizModal' || top.id === 'editModal' || top.id === 'couponModal') closeModal(top);
+  });
+
+  /* ---------- confirm ---------- */
+  var confirmResolve = null;
+  var confirmModal = $('#confirmModal');
+  function askConfirm(opts) {
+    return new Promise(function (resolve) {
+      confirmResolve = resolve;
+      $('#confirmTitle').textContent = opts.title || '확인';
+      $('#confirmDesc').textContent = opts.message || '';
+      var ok = $('#confirmOk');
+      ok.textContent = opts.okText || '확인';
+      ok.className = 'btn ' + (opts.danger ? 'danger' : 'primary');
+      openModal(confirmModal);
+      setTimeout(function () { try { ok.focus(); } catch (e) {} }, 30);
+    });
+  }
+  function settleConfirm(v) {
+    var r = confirmResolve;
+    confirmResolve = null;
+    if (r) r(v);
+  }
+  $('#confirmOk').addEventListener('click', function () { settleConfirm(true); closeModal(confirmModal); });
+  $('#confirmCancel').addEventListener('click', function () { settleConfirm(false); closeModal(confirmModal); });
+  confirmModal.addEventListener('click', function (e) {
+    if (e.target === confirmModal) { settleConfirm(false); closeModal(confirmModal); }
+  });
+
+  /* ============================================================
+     별 표시 / 렌더링
+     ============================================================ */
+  var starCountEl = $('#starCount');
+  var starPillEl = $('#starPill');
+  var shownStars = state.stars;
+
+  function animateStars(to) {
+    var from = shownStars;
+    if (from === to) { starCountEl.textContent = String(to); return; }
+    if (reduceMotion()) { starCountEl.textContent = String(to); shownStars = to; return; }
+    var start = performance.now();
+    var dur = 380;
+    function step(now) {
+      var p = Math.min(1, (now - start) / dur);
+      var eased = 1 - Math.pow(1 - p, 3);
+      var val = Math.round(from + (to - from) * eased);
+      starCountEl.textContent = String(val);
+      shownStars = val;
+      if (p < 1) requestAnimationFrame(step);
+      else { shownStars = to; starCountEl.textContent = String(to); }
+    }
+    requestAnimationFrame(step);
+  }
+
+  function updateHud(bump) {
+    animateStars(state.stars);
+    if (bump) {
+      starPillEl.classList.remove('pop');
+      void starPillEl.offsetWidth;
+      starPillEl.classList.add('pop');
+    }
+    var unused = state.coupons.filter(function (c) { return !c.used; }).length;
+    var badge = $('#shopBadge');
+    badge.textContent = String(unused);
+    badge.classList.toggle('on', unused > 0);
+    $('#shopNow').textContent = '지금 ⭐ ' + state.stars + '개';
+    $('#muteBtn').textContent = state.muted ? '🔇' : '🔊';
+    $('#muteBtn').setAttribute('aria-pressed', state.muted ? 'true' : 'false');
+  }
+
+  function earnedToday() {
+    return state.missions.reduce(function (sum, m) {
+      return sum + (state.completed[m.id] ? m.stars : 0);
+    }, 0);
+  }
+
+  function updateProgress() {
+    var total = state.missions.length;
+    var done = state.missions.filter(function (m) { return state.completed[m.id]; }).length;
+    var pct = total ? Math.round((done / total) * 100) : 0;
+    $('#progBar').style.width = pct + '%';
+    $('#progText').textContent = done + ' / ' + total + ' 완료';
+    var wrap = $('#progBarWrap');
+    wrap.setAttribute('aria-valuemax', String(Math.max(total, 1)));
+    wrap.setAttribute('aria-valuenow', String(done));
+    $('#todayEarn').textContent = '오늘 모은 별 ' + earnedToday() + '개 · 자정이 지나면 미션이 새로 열려요';
+    $('#shopSub').textContent = total
+      ? (done === total ? '오늘 미션 전부 완료! 별을 바꿔 볼까요? 🎉' : '모은 별로 주말 소원권을 바꿔요')
+      : '모은 별로 주말 소원권을 바꿔요';
+  }
+
+  function missionCardHTML(m) {
+    var done = !!state.completed[m.id];
+    return '' +
+      '<div class="mission' + (done ? ' done' : '') + '" data-id="' + esc(m.id) + '" role="button" tabindex="0" ' +
+        'aria-pressed="' + (done ? 'true' : 'false') + '" ' +
+        'aria-label="' + esc(m.title) + ' 별 ' + m.stars + '개 ' + (done ? '완료됨, 되돌리기 가능' : '받기') + '">' +
+        '<div class="m-top">' +
+          '<span class="m-emoji" aria-hidden="true">' + esc(m.emoji) + '</span>' +
+          '<span class="m-chip">+' + m.stars + '⭐</span>' +
+          '<span class="done-badge">완료</span>' +
+        '</div>' +
+        '<h3 class="m-title">' + esc(m.title) + '</h3>' +
+        '<div class="m-foot">' +
+          '<span class="m-hint">톡 눌러서 별 받기</span>' +
+          '<button class="undo" type="button">되돌리기 ↺</button>' +
+          '<div class="card-tools">' +
+            '<button class="tool" type="button" data-act="edit" title="미션 고치기" aria-label="미션 고치기">✏️</button>' +
+            '<button class="tool" type="button" data-act="del" title="미션 지우기" aria-label="미션 지우기">🗑️</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderMissions() {
+    var grid = $('#missionGrid');
+    var html = state.missions.map(missionCardHTML).join('');
+    html += '<button class="add-tile" type="button" id="addMission" aria-label="새 미션 추가">＋ 미션 추가</button>';
+    grid.innerHTML = html;
+  }
+
+  function rewardCardHTML(r) {
+    var can = state.stars >= r.cost;
+    var need = r.cost - state.stars;
+    return '' +
+      '<div class="reward" data-id="' + esc(r.id) + '">' +
+        '<div class="r-top">' +
+          '<span class="r-emoji" aria-hidden="true">' + esc(r.emoji) + '</span>' +
+          '<span class="r-cost">' + r.cost + '⭐</span>' +
+        '</div>' +
+        '<h3>' + esc(r.title) + '</h3>' +
+        (r.sub ? '<p class="r-sub">' + esc(r.sub) + '</p>' : '<p class="r-sub"></p>') +
+        '<div class="r-foot">' +
+          '<button class="btn primary exchange" type="button" data-id="' + esc(r.id) + '"' + (can ? '' : ' disabled') + '>' +
+            (can ? '교환하기' : '별 ' + need + '개 더 필요해') +
+          '</button>' +
+          '<div class="card-tools">' +
+            '<button class="tool" type="button" data-act="edit" title="소원권 고치기" aria-label="소원권 고치기">✏️</button>' +
+            '<button class="tool" type="button" data-act="del" title="소원권 지우기" aria-label="소원권 지우기">🗑️</button>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+  }
+
+  function renderRewards() {
+    var grid = $('#rewardGrid');
+    var html = state.rewards.map(rewardCardHTML).join('');
+    html += '<button class="add-tile" type="button" id="addReward" aria-label="새 소원권 추가">＋ 소원권 추가</button>';
+    grid.innerHTML = html;
+  }
+
+  function couponRowHTML(c) {
+    return '' +
+      '<div class="coupon-row" data-cid="' + esc(c.id) + '">' +
+        '<span class="cr-emoji" aria-hidden="true">' + esc(c.emoji) + '</span>' +
+        '<div class="cr-main">' +
+          '<b>' + esc(c.title) + '</b>' +
+          '<span class="cr-code">' + esc(c.code) + ' · ' + esc(shortDate(c.issuedAt)) + ' 발급 · 별 ' + c.cost + '개</span>' +
+        '</div>' +
+        '<span class="cr-status' + (c.used ? '' : ' wait') + '">' + (c.used ? '사용 완료' : '사용 전') + '</span>' +
+        (c.used ? '' : '<button class="mini" type="button" data-use="' + esc(c.id) + '">사용했어요</button>') +
+        '<button class="tool" type="button" data-delcoupon="' + esc(c.id) + '" title="내역 지우기" aria-label="내역 지우기">🗑️</button>' +
+      '</div>';
+  }
+
+  function renderCoupons() {
+    var list = $('#couponList');
+    var items = state.coupons.slice().sort(function (a, b) {
+      return new Date(b.issuedAt) - new Date(a.issuedAt);
+    });
+    $('#couponCount').textContent = String(items.length);
+    if (!items.length) {
+      list.innerHTML = '<div class="empty"><span class="big">🎟️</span>아직 받은 소원권이 없어요.<br>별을 모아서 첫 소원권을 받아 보세요!</div>';
+      return;
+    }
+    list.innerHTML = items.map(couponRowHTML).join('');
+  }
+
+  function renderAll() {
+    renderMissions();
+    renderRewards();
+    renderCoupons();
+    updateProgress();
+    updateHud(false);
+  }
+
+  /* ============================================================
+     별 도장 애니메이션
+     ============================================================ */
+  function starStampSVG() {
+    return '<svg class="stamp-star" viewBox="0 0 100 100" aria-hidden="true" focusable="false">' +
+      '<defs><linearGradient id="dohaStarGold" x1="0.15" y1="0" x2="0.5" y2="1">' +
+        '<stop offset="0%" stop-color="#FFF6C8"/><stop offset="45%" stop-color="#FFC93C"/><stop offset="100%" stop-color="#EE9E14"/>' +
+      '</linearGradient></defs>' +
+      '<path d="M50 6 L61.5 36.2 L93.8 37.8 L68.6 58 L77 89.2 L50 71.5 L23 89.2 L31.4 58 L6.2 37.8 L38.5 36.2 Z" ' +
+        'fill="url(#dohaStarGold)" stroke="#E39A12" stroke-width="2.6" stroke-linejoin="round"/>' +
+      '<path d="M50 24 L55.5 41 L73 41.5 L59.2 52 L64 69 L50 59.5 L36 69 L40.8 52 L27 41.5 L44.5 41 Z" ' +
+        'fill="#FFFFFF" opacity="0.34"/>' +
+    '</svg>';
+  }
+
+  function stampEffect(missionId, stars) {
+    var card = $('.mission[data-id="' + String(missionId).replace(/"/g, '\\"') + '"]');
+    if (!card) return;
+
+    var reduce = reduceMotion();
+    card.insertAdjacentHTML('beforeend', starStampSVG());
+
+    if (!reduce) {
+      var ring = document.createElement('span');
+      ring.className = 'stamp-ring';
+      card.appendChild(ring);
+
+      var spots = [
+        [-92, -58, 13], [86, -50, 11], [-70, 52, 15], [76, 60, 10],
+        [-22, -86, 10], [30, -78, 12], [-104, 6, 9], [96, 4, 14]
+      ];
+      spots.forEach(function (s, i) {
+        var sp = document.createElement('span');
+        sp.className = 'spark';
+        sp.style.setProperty('--tx', s[0] + 'px');
+        sp.style.setProperty('--ty', s[1] + 'px');
+        sp.style.width = s[2] + 'px';
+        sp.style.height = s[2] + 'px';
+        sp.style.animationDelay = (i * 0.018) + 's';
+        card.appendChild(sp);
+      });
+
+      var float = document.createElement('span');
+      float.className = 'float-star';
+      float.textContent = '+' + stars + '⭐';
+      float.style.animationDelay = '0.12s';
+      card.appendChild(float);
+    }
+
+    setTimeout(function () {
+      $$('.stamp-star, .stamp-ring, .spark, .float-star', card).forEach(function (el) { el.remove(); });
+    }, reduce ? 60 : 1400);
+  }
+
+  /* ============================================================
+     미션 완료 / 되돌리기
+     ============================================================ */
+  function completeMission(id) {
+    var m = state.missions.filter(function (x) { return x.id === id; })[0];
+    if (!m) return;
+    if (state.completed[id]) {
+      sfxTick();
+      toast('이미 받은 미션이에요. 되돌리려면 ‘되돌리기’를 눌러요.');
+      return;
+    }
+    state.completed[id] = true;
+    state.stars += m.stars;
+    save();
+    renderMissions();
+    updateProgress();
+    updateHud(true);
+    stampEffect(id, m.stars);
+    sfxStamp();
+    toast('+' + m.stars + '⭐  ' + m.title + ' 완료!');
+
+    var allDone = state.missions.length > 0 && state.missions.every(function (x) { return state.completed[x.id]; });
+    if (allDone) {
+      setTimeout(function () {
+        confettiBurst(70);
+        sfxCoupon();
+        toast('오늘 미션 전부 완료! 대단해요 🎉');
+      }, 700);
+    }
+    var card = $('.mission[data-id="' + id + '"]');
+    if (card) { try { card.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function undoMission(id) {
+    var m = state.missions.filter(function (x) { return x.id === id; })[0];
+    if (!m || !state.completed[id]) return;
+    delete state.completed[id];
+    state.stars = Math.max(0, state.stars - m.stars);
+    save();
+    renderMissions();
+    updateProgress();
+    updateHud(false);
+    sfxUndo();
+    toast('‘' + m.title + '’ 완료를 되돌렸어요 (−' + m.stars + '⭐)');
+  }
+
+  /* ============================================================
+     소원권 교환
+     ============================================================ */
+  function makeCode() {
+    var key = todayKey().replace(/-/g, '').slice(2);
+    var max = 0;
+    state.coupons.forEach(function (c) {
+      var m = String(c.code).match(/^DH-(\d{6})-(\d+)$/);
+      if (m && m[1] === key) max = Math.max(max, parseInt(m[2], 10));
+    });
+    return 'DH-' + key + '-' + pad2(max + 1);
+  }
+
+  function exchangeReward(id) {
+    var r = state.rewards.filter(function (x) { return x.id === id; })[0];
+    if (!r) return;
+    if (state.stars < r.cost) {
+      sfxError();
+      toast('별이 ' + (r.cost - state.stars) + '개 더 필요해요');
+      return;
+    }
+    sfxTick();
+    askConfirm({
+      title: '⭐ ' + r.cost + '개를 쓸까요?',
+      message: '‘' + r.title + '’ 소원권으로 바꿔요. 지금 별 ' + state.stars + '개 → ' + (state.stars - r.cost) + '개',
+      okText: '소원권 받기'
+    }).then(function (ok) {
+      if (!ok) return;
+      // 확인하는 사이 상태가 바뀌었을 수 있어 한 번 더 검사
+      if (state.stars < r.cost) { toast('별이 부족해요'); return; }
+      state.stars -= r.cost;
+      var c = {
+        id: uid(),
+        emoji: r.emoji,
+        title: r.title,
+        cost: r.cost,
+        code: makeCode(),
+        issuedAt: new Date().toISOString(),
+        used: false,
+        usedAt: null
+      };
+      state.coupons.push(c);
+      save();
+      renderRewards();
+      renderCoupons();
+      updateHud(true);
+      showCoupon(c);
+      sfxCoupon();
+      confettiBurst(46);
+      toast('🎟️ 소원권이 나왔어요!');
+    });
+  }
+
+  function showCoupon(c) {
+    var card = $('#couponCard');
+    card.innerHTML = '' +
+      '<div class="c-top">' +
+        '<span class="c-brand">🎟️ 도하 소원권</span>' +
+        '<span class="c-badge">COUPON</span>' +
+      '</div>' +
+      '<div class="c-main">' +
+        '<div class="c-emoji" aria-hidden="true">' + esc(c.emoji) + '</div>' +
+        '<div>' +
+          '<h3 id="couponTitle">' + esc(c.title) + '</h3>' +
+          '<p>별 ' + c.cost + '개로 교환했어요</p>' +
+        '</div>' +
+      '</div>' +
+      '<div class="c-code"><span>쿠폰 번호</span><b>' + esc(c.code) + '</b></div>' +
+      '<p class="c-foot">' + esc(shortDate(c.issuedAt)) + ' 발급 · 부모님께 보여 주고 함께 사용해요 🙌</p>';
+
+    var useBtn = $('#couponUse');
+    useBtn.disabled = false;
+    useBtn.textContent = '사용 완료로 기록';
+    useBtn.dataset.cid = c.id;
+    useBtn.dataset.used = c.used ? '1' : '0';
+    if (c.used) {
+      useBtn.disabled = true;
+      useBtn.textContent = '이미 사용 완료';
+    }
+    openModal($('#couponModal'));
+  }
+
+  $('#couponClose').addEventListener('click', function () { closeModal($('#couponModal')); });
+  $('#couponUse').addEventListener('click', function () {
+    var id = this.dataset.cid;
+    var c = state.coupons.filter(function (x) { return x.id === id; })[0];
+    if (!c || c.used) return;
+    c.used = true;
+    c.usedAt = new Date().toISOString();
+    save();
+    renderCoupons();
+    updateHud(false);
+    sfxTick();
+    closeModal($('#couponModal'));
+    toast('✅ ‘' + c.title + '’ 사용 완료로 기록했어요');
+  });
+  $('#couponModal').addEventListener('click', function (e) {
+    if (e.target === this) closeModal(this);
+  });
+
+  /* ============================================================
+     부모 모드 잠금
+     ============================================================ */
+  var lockBtn = $('#lockBtn');
+  var holdTimer = null;
+  var holdStartAt = 0;
+  var HOLD_MS = 3000;
+
+  function startHold(e) {
+    if (document.body.classList.contains('parent')) return;
+    if (holdTimer) return;
+    if (e && e.type === 'pointerdown' && e.button !== 0) return;
+    holdStartAt = Date.now();
+    lockBtn.classList.add('pressing');
+    holdTimer = setTimeout(function () {
+      holdTimer = null;
+      lockBtn.classList.remove('pressing');
+      if (!document.body.classList.contains('parent')) openQuiz();
+    }, HOLD_MS);
+  }
+  function endHold(e) {
+    if (!holdTimer) return;
+    clearTimeout(holdTimer);
+    holdTimer = null;
+    lockBtn.classList.remove('pressing');
+    if (holdStartAt && Date.now() - holdStartAt < HOLD_MS - 60) {
+      toast('🔒 3초 동안 꾹 눌러야 부모 모드가 열려요');
+    }
+    holdStartAt = 0;
+  }
+
+  lockBtn.addEventListener('pointerdown', startHold);
+  lockBtn.addEventListener('pointerup', endHold);
+  lockBtn.addEventListener('pointerleave', endHold);
+  lockBtn.addEventListener('pointercancel', endHold);
+  lockBtn.addEventListener('keydown', function (e) {
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); startHold(); }
+  });
+  lockBtn.addEventListener('keyup', function (e) {
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); endHold(); }
+  });
+  lockBtn.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+
+  var quizAnswer = 0;
+  var quizModal = $('#quizModal');
+  var quizGuardUntil = 0;
+  function openQuiz() {
+    var a = 12 + Math.floor(Math.random() * 8);   // 12~19
+    var b = 3 + Math.floor(Math.random() * 7);    // 3~9
+    quizAnswer = a * b;
+    $('#quizQ').textContent = a + ' × ' + b + ' = ?';
+    $('#quizInput').value = '';
+    $('#quizError').textContent = '';
+    // 길게 누르던 손가락을 떼는 순간이 배경 탭으로 잡혀 창이 닫히지 않게
+    quizGuardUntil = Date.now() + 700;
+    openModal(quizModal);
+    setTimeout(function () { try { $('#quizInput').focus(); } catch (e) {} }, 60);
+  }
+  function submitQuiz() {
+    var v = parseInt($('#quizInput').value, 10);
+    if (v === quizAnswer) {
+      closeModal(quizModal);
+      unlockParent();
+      return;
+    }
+    $('#quizError').textContent = '다시 계산해 볼까요?';
+    var q = $('#quizInput');
+    q.classList.remove('shake');
+    void q.offsetWidth;
+    q.classList.add('shake');
+    q.value = '';
+    q.focus();
+    sfxError();
+  }
+  $('#quizOk').addEventListener('click', submitQuiz);
+  $('#quizCancel').addEventListener('click', function () { closeModal(quizModal); });
+  $('#quizInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') submitQuiz(); });
+  quizModal.addEventListener('click', function (e) {
+    if (e.target !== quizModal) return;
+    if (Date.now() < quizGuardUntil) return;
+    closeModal(quizModal);
+  });
+
+  function unlockParent() {
+    document.body.classList.add('parent');
+    lockBtn.textContent = '🔓';
+    lockBtn.setAttribute('aria-pressed', 'true');
+    sfxTick();
+    toast('🔓 부모 모드! 카드의 ✏️ 🗑️ 로 고칠 수 있어요');
+    $('.parent-banner').scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
+  }
+  function lockParent() {
+    document.body.classList.remove('parent');
+    lockBtn.textContent = '🔒';
+    lockBtn.setAttribute('aria-pressed', 'false');
+    toast('🔒 부모 모드를 껐어요');
+  }
+  $('#parentExit').addEventListener('click', lockParent);
+
+  /* ============================================================
+     편집 (미션/소원권)
+     ============================================================ */
+  var editCtx = { kind: 'mission', id: null };
+  var editModal = $('#editModal');
+
+  function currentEmojiList(kind) { return kind === 'mission' ? EMOJI_MISSION : EMOJI_REWARD; }
+
+  function openEditor(kind, item) {
+    editCtx = { kind: kind, id: item ? item.id : null };
+    var isMission = kind === 'mission';
+    $('#editTitle').textContent = item
+      ? (isMission ? '미션 고치기' : '소원권 고치기')
+      : (isMission ? '새 미션 만들기' : '새 소원권 만들기');
+    $('#editDesc').textContent = isMission
+      ? '이름과 받을 별 개수를 정해 주세요.'
+      : '이름과 필요한 별 개수를 정해 주세요.';
+    $('#editStarsLabel').textContent = isMission ? '받을 별 개수' : '필요한 별 개수';
+
+    var emoji = item ? item.emoji : (isMission ? '⭐' : '🎁');
+    var name = item ? item.title : '';
+    var value = item ? (isMission ? item.stars : item.cost) : (isMission ? 1 : 5);
+
+    $('#editEmoji').value = emoji;
+    $('#editName').value = name;
+    $('#editStars').value = String(value);
+
+    var picker = $('#emojiPicker');
+    picker.innerHTML = currentEmojiList(kind).map(function (em) {
+      return '<button type="button" data-em="' + em + '"' + (em === emoji ? ' class="sel"' : '') + '>' + em + '</button>';
+    }).join('');
+
+    openModal(editModal);
+    setTimeout(function () {
+      var input = $('#editName');
+      try { input.focus(); input.setSelectionRange(input.value.length, input.value.length); } catch (e) {}
+    }, 60);
+  }
+
+  $('#emojiPicker').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-em]');
+    if (!b) return;
+    $('#editEmoji').value = b.dataset.em;
+    $$('button', this).forEach(function (x) { x.classList.remove('sel'); });
+    b.classList.add('sel');
+    sfxTick();
+  });
+
+  $('#editCancel').addEventListener('click', function () { closeModal(editModal); });
+  editModal.addEventListener('click', function (e) { if (e.target === editModal) closeModal(editModal); });
+
+  $('#editSave').addEventListener('click', function () {
+    var emoji = ($('#editEmoji').value || '').trim() || (editCtx.kind === 'mission' ? '⭐' : '🎁');
+    var name = ($('#editName').value || '').trim();
+    var stars = clampInt($('#editStars').value, 1, 99, 0);
+
+    if (!name) {
+      toast('이름을 적어 주세요');
+      $('#editName').focus();
+      sfxError();
+      return;
+    }
+    if (!stars) {
+      toast('별 개수를 1개 이상으로 정해 주세요');
+      $('#editStars').focus();
+      sfxError();
+      return;
+    }
+
+    if (editCtx.kind === 'mission') {
+      if (editCtx.id) {
+        var m = state.missions.filter(function (x) { return x.id === editCtx.id; })[0];
+        if (m) {
+          var oldStars = m.stars;
+          var wasDone = !!state.completed[m.id];
+          m.emoji = emoji.slice(0, 8);
+          m.title = name.slice(0, 40);
+          m.stars = stars;
+          // 이미 오늘 완료한 미션이면 받은 별도 같이 맞춰 준다
+          if (wasDone && oldStars !== stars) {
+            state.stars = Math.max(0, state.stars + (stars - oldStars));
+          }
+        }
+      } else {
+        state.missions.push({ id: uid(), emoji: emoji.slice(0, 8), title: name.slice(0, 40), stars: stars });
+      }
+    } else {
+      if (editCtx.id) {
+        var r = state.rewards.filter(function (x) { return x.id === editCtx.id; })[0];
+        if (r) {
+          r.emoji = emoji.slice(0, 8);
+          r.title = name.slice(0, 40);
+          r.cost = stars;
+        }
+      } else {
+        state.rewards.push({ id: uid(), emoji: emoji.slice(0, 8), title: name.slice(0, 40), cost: stars, sub: '' });
+      }
+    }
+    save();
+    renderAll();
+    closeModal(editModal);
+    sfxTick();
+    toast(editCtx.id ? '저장했어요 ✏️' : '새로 만들었어요 ✨');
+  });
+
+  function deleteMission(id) {
+    var m = state.missions.filter(function (x) { return x.id === id; })[0];
+    if (!m) return;
+    askConfirm({
+      title: '이 미션을 지울까요?',
+      message: '‘' + m.title + '’ 미션을 보드에서 지워요.',
+      okText: '지우기',
+      danger: true
+    }).then(function (ok) {
+      if (!ok) return;
+      state.missions = state.missions.filter(function (x) { return x.id !== id; });
+      delete state.completed[id];
+      save();
+      renderAll();
+      toast('미션을 지웠어요');
+    });
+  }
+
+  function deleteReward(id) {
+    var r = state.rewards.filter(function (x) { return x.id === id; })[0];
+    if (!r) return;
+    askConfirm({
+      title: '이 소원권을 지울까요?',
+      message: '‘' + r.title + '’ 소원권을 상점에서 지워요. 이미 받은 쿠폰 내역은 그대로 남아요.',
+      okText: '지우기',
+      danger: true
+    }).then(function (ok) {
+      if (!ok) return;
+      state.rewards = state.rewards.filter(function (x) { return x.id !== id; });
+      save();
+      renderAll();
+      toast('소원권을 지웠어요');
+    });
+  }
+
+  /* ============================================================
+     카드 이벤트
+     ============================================================ */
+  var missionGrid = $('#missionGrid');
+  missionGrid.addEventListener('click', function (e) {
+    if (e.target.closest('#addMission')) { openEditor('mission', null); return; }
+    var card = e.target.closest('.mission');
+    if (!card) return;
+    var id = card.dataset.id;
+    var actBtn = e.target.closest('[data-act]');
+    if (actBtn) {
+      e.stopPropagation();
+      if (actBtn.dataset.act === 'edit') {
+        openEditor('mission', state.missions.filter(function (x) { return x.id === id; })[0]);
+      } else {
+        deleteMission(id);
+      }
+      return;
+    }
+    if (e.target.closest('.undo')) { undoMission(id); return; }
+    completeMission(id);
+  });
+  missionGrid.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    var card = e.target.closest('.mission');
+    if (!card || e.target !== card) return;
+    e.preventDefault();
+    if (state.completed[card.dataset.id]) undoMission(card.dataset.id);
+    else completeMission(card.dataset.id);
+  });
+
+  var rewardGrid = $('#rewardGrid');
+  rewardGrid.addEventListener('click', function (e) {
+    if (e.target.closest('#addReward')) { openEditor('reward', null); return; }
+    var card = e.target.closest('.reward');
+    if (!card) return;
+    var id = card.dataset.id;
+    var actBtn = e.target.closest('[data-act]');
+    if (actBtn) {
+      e.stopPropagation();
+      if (actBtn.dataset.act === 'edit') {
+        openEditor('reward', state.rewards.filter(function (x) { return x.id === id; })[0]);
+      } else {
+        deleteReward(id);
+      }
+      return;
+    }
+    var ex = e.target.closest('.exchange');
+    if (ex) exchangeReward(ex.dataset.id);
+  });
+
+  var couponList = $('#couponList');
+  couponList.addEventListener('click', function (e) {
+    var useBtn = e.target.closest('[data-use]');
+    if (useBtn) {
+      var c = state.coupons.filter(function (x) { return x.id === useBtn.dataset.use; })[0];
+      if (!c || c.used) return;
+      askConfirm({
+        title: '사용 완료로 기록할까요?',
+        message: '‘' + c.title + '’ 소원권을 사용한 걸로 기록해요.',
+        okText: '기록하기'
+      }).then(function (ok) {
+        if (!ok) return;
+        c.used = true;
+        c.usedAt = new Date().toISOString();
+        save();
+        renderCoupons();
+        updateHud(false);
+        sfxTick();
+        toast('✅ 사용 완료로 기록했어요');
+      });
+      return;
+    }
+    var del = e.target.closest('[data-delcoupon]');
+    if (del) {
+      if (!document.body.classList.contains('parent')) {
+        toast('내역 지우기는 부모 모드에서만 돼요');
+        return;
+      }
+      var c2 = state.coupons.filter(function (x) { return x.id === del.dataset.delcoupon; })[0];
+      if (!c2) return;
+      askConfirm({
+        title: '내역을 지울까요?',
+        message: '‘' + c2.title + '’ 쿠폰 기록(' + c2.code + ')을 지워요.',
+        okText: '지우기',
+        danger: true
+      }).then(function (ok) {
+        if (!ok) return;
+        state.coupons = state.coupons.filter(function (x) { return x.id !== c2.id; });
+        save();
+        renderCoupons();
+        updateHud(false);
+        toast('내역을 지웠어요');
+      });
+    }
+  });
+
+  /* ============================================================
+     별 조정 / 초기화 / 음소거 / 탭
+     ============================================================ */
+  $$('#parentBanner [data-adj]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var d = parseInt(btn.dataset.adj, 10) || 0;
+      state.stars = Math.max(0, state.stars + d);
+      save();
+      renderRewards();
+      updateHud(d > 0);
+      sfxTick();
+      toast('별 ' + (d > 0 ? '+' : '') + d + ' → 지금 ' + state.stars + '개');
+    });
+  });
+
+  $('#resetBtn').addEventListener('click', function () {
+    askConfirm({
+      title: '전부 처음으로 돌릴까요?',
+      message: '모은 별, 오늘 완료한 미션, 소원권 내역이 모두 사라져요. 되돌릴 수 없어요.',
+      okText: '초기화',
+      danger: true
+    }).then(function (ok) {
+      if (!ok) return;
+      state = defaults();
+      save();
+      renderAll();
+      sfxUndo();
+      toast('처음 상태로 돌렸어요');
+    });
+  });
+
+  $('#muteBtn').addEventListener('click', function () {
+    state.muted = !state.muted;
+    save();
+    updateHud(false);
+    if (!state.muted) sfxTick();
+    toast(state.muted ? '🔇 소리를 껐어요' : '🔊 소리를 켰어요');
+  });
+
+  var tabs = [$('#tabMissions'), $('#tabShop')];
+  function showView(name) {
+    var isMissions = name === 'missions';
+    $('#view-missions').classList.toggle('hidden', !isMissions);
+    $('#view-shop').classList.toggle('hidden', isMissions);
+    tabs.forEach(function (t) {
+      var on = t.dataset.view === name;
+      t.classList.toggle('active', on);
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    window.scrollTo({ top: 0, behavior: 'auto' });
+    if (!isMissions) sfxTick();
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { showView(t.dataset.view); });
+  });
+
+  /* ============================================================
+     시작
+     ============================================================ */
+  function boot() {
+    $('#dayLine').textContent = koreanDate() + ' · 오늘도 별을 모아 볼까? ✨';
+    var rolled = checkDayRollover(true);
+    renderAll();
+    updateHud(false);
+    if (!storageOK) {
+      setTimeout(function () { toast('저장 공간을 쓸 수 없어요. 화면을 닫으면 기록이 사라져요.'); }, 600);
+    } else if (rolled) {
+      setTimeout(function () { toast('새로운 하루! 미션이 다시 열렸어요 ✨'); }, 400);
+    }
+
+    // 앱을 켜 둔 채 자정이 지나도 새 날로 넘어가게
+    var lastKey = todayKey();
+    setInterval(function () {
+      var k = todayKey();
+      if (k !== lastKey) {
+        lastKey = k;
+        $('#dayLine').textContent = koreanDate() + ' · 오늘도 별을 모아 볼까? ✨';
+        checkDayRollover(false);
+      }
+    }, 30000);
+  }
+
+  // 다른 탭에서 값이 바뀌면 새로 읽기
+  window.addEventListener('storage', function (e) {
+    if (e.key !== LS_KEY || !e.newValue) return;
+    try {
+      var next = normalize(JSON.parse(e.newValue));
+      state = next;
+      renderAll();
+      updateHud(false);
+    } catch (err) {}
+  });
+
+  boot();
+})();
+</script>
+</body>
+</html>
