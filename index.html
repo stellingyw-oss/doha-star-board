@@ -3211,15 +3211,58 @@
       statHTML('보드 버전', sync.key ? ('v' + sync.version) : '-', true) +
       statHTML('쓸 수 있는 별', '⭐ ' + state.stars + '개');
     $('#syncLinkField').classList.toggle('hidden', !sync.key);
-    $('#syncLinkInput').value = sync.key ? sxLink() : '';
-    $('#syncCopyBtn').disabled = !sync.key;
+    var linkInput = $('#syncLinkInput');
+    if (sync.key) {
+      linkInput.value = sxLink();
+      linkInput.readOnly = true;
+      linkInput.placeholder = '';
+      linkInput.setAttribute('aria-label', '다른 기기에서 열 링크');
+    } else {
+      linkInput.value = '';
+      linkInput.readOnly = false;
+      linkInput.placeholder = '가족 링크나 동기화 키를 붙여넣기';
+      linkInput.setAttribute('aria-label', '가족 링크나 동기화 키 붙여넣기');
+      linkInput.parentNode.classList.remove('hidden');
+    }
+    $('#syncCopyBtn').textContent = sync.key ? '🔗 링크 복사' : '🔗 링크로 연결';
+    $('#syncCopyBtn').disabled = false;
     $('#syncNowBtn').disabled = !sync.key;
     $('#syncRotateBtn').textContent = sync.key ? '새 키 만들기' : '☁️ 동기화 켜기';
     $('#syncOffBtn').classList.toggle('hidden', !sync.key);
     $('#syncTip').innerHTML = sync.key
       ? '💡 이 링크에는 가족 보드의 열쇠가 들어 있어요. 가족 기기에만 저장하고 다른 사람과는 나누지 않아요.'
-      : '💡 처음 켠 기기의 기록이 그대로 올라가고, 나중에 연결한 기기는 그 기록을 받아요.';
+      : '💡 처음 켠 기기의 기록이 그대로 올라가고, 나중에 연결한 기기는 그 기록을 받아요. 이미 다른 기기에서 켰다면 그 링크를 위에 붙여넣어 연결해요.';
     openModal($('#syncModal'));
+  }
+
+  function sxConnectFromInput() {
+    var raw = String(($('#syncLinkInput').value || '')).trim();
+    var key = '';
+    var m = raw.match(/[?&]sync=([A-Za-z0-9_-]{16,64})/);
+    if (m) key = m[1];
+    else if (sxValidKey(raw)) key = raw;
+    if (!key) {
+      sfxError();
+      toast('링크의 ?sync= 뒤에 있는 키가 필요해요');
+      return;
+    }
+    sync.key = key;
+    sync.version = 0;
+    sync.base = null;
+    sync.dirty = false;
+    sync.lastOkAt = null;
+    sxSetLS(SYNC_KEY_LS, key);
+    sxDelLS(SYNC_BASE_LS);
+    sxStartTimer();
+    sxPaint('syncing');
+    sxPull().then(function (ok) {
+      if (ok) {
+        closeModal($('#syncModal'));
+        toast('☁️ 가족 보드에 연결했어요');
+      } else {
+        toast('연결하지 못했어요. 링크를 확인해 주세요');
+      }
+    });
   }
 
   function sxCopyLink() {
@@ -3321,7 +3364,10 @@
     if (linkBtn) linkBtn.addEventListener('click', function () { sxOpenPanel(); });
     $('#syncCloseBtn').addEventListener('click', function () { closeModal($('#syncModal')); });
     $('#syncModal').addEventListener('click', function (e) { if (e.target === this) closeModal(this); });
-    $('#syncCopyBtn').addEventListener('click', sxCopyLink);
+    $('#syncCopyBtn').addEventListener('click', function () {
+      if (sync.key) sxCopyLink();
+      else sxConnectFromInput();
+    });
     $('#syncNowBtn').addEventListener('click', sxSyncNow);
     $('#syncRotateBtn').addEventListener('click', sxRotate);
     $('#syncOffBtn').addEventListener('click', sxOff);
