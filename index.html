@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="도하 별 모으기">
-<meta name="description" content="도하의 별 모으기 v1.1 — 오늘의 작은 별이, 내일의 우주가 돼. 평일·주말 미션, 누적 별 우주 탐험, 소원권 상점.">
+<meta name="description" content="도하의 별 모으기 v1.3 — 오늘의 작은 별이, 내일의 우주가 돼. 평일·주말 미션, 누적 별 우주 항로, 소원권 상점, 가족 동기화.">
 <title>⭐ 도하의 별 모으기 — 오늘의 작은 별이, 내일의 우주가 돼</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" sizes="180x180" href="icon-180.png">
@@ -253,7 +253,7 @@
   .undo{
     display:none;align-items:center;gap:4px;
     border:1.5px solid #C9D2EE;background:#fff;color:#5C6285;
-    font-size:12px;font-weight:900;border-radius:999px;padding:6px 10px;cursor:pointer;min-height:30px;
+    font-size:12.5px;font-weight:900;border-radius:999px;padding:8px 12px;cursor:pointer;min-height:44px;
   }
   .mission.done .undo{display:inline-flex}
   .undo:hover{background:#F1F4FF;color:#2A3F86}
@@ -747,7 +747,7 @@
     .m-chip{font-size:12px;padding:4px 8px;box-shadow:0 2px 0 #E9B62B}
     .done-badge{font-size:10px;padding:4px 7px}
     .m-hint{font-size:9.5px;padding:4px 7px}
-    .undo{font-size:10.5px;padding:5px 7px;min-height:26px}
+    .undo{font-size:11.5px;padding:8px 10px;min-height:44px}
     .add-tile{min-height:120px;font-size:13px}
     .goal-card,.week-card{padding:10px 12px;min-height:0;gap:10px;border-radius:20px}
     .goal-emoji{width:42px;height:42px;font-size:23px;border-radius:14px}
@@ -791,6 +791,268 @@
   @media (prefers-reduced-motion:reduce){
     *,*::before,*::after{animation-duration:.001s !important;animation-iteration-count:1 !important;transition-duration:.001s !important}
   }
+
+  /* ============================================================
+     v1.3 — 우주 항로 · 착륙 연출 · 아이/부모 테마
+     ============================================================ */
+  /* topbar 좌우 안전영역(노치·모서리) — 미디어 쿼리의 padding 을 덮지 않도록 뒤에 둔다 */
+  .topbar{
+    padding-left:calc(clamp(12px,2.2vw,24px) + env(safe-area-inset-left));
+    padding-right:calc(clamp(12px,2.2vw,24px) + env(safe-area-inset-right));
+  }
+  .tabs{
+    padding-left:calc(clamp(12px,2.2vw,24px) + env(safe-area-inset-left));
+    padding-right:calc(clamp(12px,2.2vw,24px) + env(safe-area-inset-right));
+  }
+  main{padding-left:calc(clamp(12px,2.2vw,16px) + env(safe-area-inset-left));padding-right:calc(clamp(12px,2.2vw,16px) + env(safe-area-inset-right))}
+
+  /* ---------- 동기화 칩: 두 단계 표시 ---------- */
+  .sync-chip .sc-arrow{color:#B0B9D6;font-size:10.5px;font-weight:900}
+  .sync-chip .sc-cloud{font-weight:900}
+  .sync-chip .sc-saved{font-size:11px;line-height:1}
+
+  /* ---------- 아이 모드: 남색 우주 ---------- */
+  body:not(.parent){
+    background:
+      radial-gradient(900px 620px at 8% -10%, #26356F 0%, rgba(38,53,111,0) 62%),
+      radial-gradient(820px 540px at 102% 4%, #3E2A68 0%, rgba(62,42,104,0) 60%),
+      radial-gradient(900px 560px at 50% 112%, #123454 0%, rgba(18,52,84,0) 66%),
+      linear-gradient(180deg,#080D24 0%, #101A3E 46%, #17224F 100%);
+    background-attachment:fixed;
+    color:#E9EEFF;
+  }
+  body:not(.parent)::before{
+    background-image:
+      radial-gradient(circle, rgba(255,255,255,.85) 1.2px, transparent 1.8px),
+      radial-gradient(circle, rgba(190,210,255,.55) 1.4px, transparent 2px),
+      radial-gradient(circle, rgba(255,224,138,.6) 1.3px, transparent 1.9px);
+    background-size:240px 200px, 340px 280px, 440px 360px;
+    background-position:0 0, 60px 90px, 150px 30px;
+    opacity:.5;
+  }
+  body:not(.parent) .view-head h2,
+  body:not(.parent) .history h2{color:#F2F6FF}
+  body:not(.parent) .view-head .sub{color:#A9B6DD}
+  body:not(.parent) .history h2 .count{background:rgba(255,255,255,.14);color:#D5DEF8}
+  body:not(.parent) .tip{color:#9FB0DA}
+  body:not(.parent) .tip b{color:#D5DEF8}
+  body:not(.parent) .loop{background:rgba(14,20,48,.55);border-color:rgba(160,180,255,.22)}
+  body:not(.parent) .loop-step{background:rgba(255,255,255,.1);color:#E9EEFF;box-shadow:none}
+  body:not(.parent) .loop-arrow{color:#8C9AD0}
+  body:not(.parent) .tabs{background:rgba(11,18,46,.78);border-bottom-color:rgba(150,175,255,.16)}
+  body:not(.parent) .tab{background:rgba(255,255,255,.09);color:#C9D4FF;box-shadow:none;border-color:rgba(255,255,255,.05)}
+  body:not(.parent) .tab:hover{background:rgba(255,255,255,.16)}
+  body:not(.parent) .tab.active{background:linear-gradient(140deg,#5468CF,#2E3F92);color:#fff;box-shadow:0 6px 16px rgba(4,8,24,.4)}
+  body:not(.parent) .progress span{background:rgba(255,255,255,.1);border-color:rgba(150,175,255,.28);color:#DCE4FF}
+  body:not(.parent) .bar{background:rgba(255,255,255,.14)}
+  body:not(.parent) .sync-strip{margin-bottom:6px}
+  body:not(.parent) .sync-chip{
+    font-size:10.5px;padding:3px 9px 3px 7px;gap:4px;
+    background:rgba(255,255,255,.10);border-color:rgba(160,180,255,.20);color:#C9D4FF;
+  }
+  body:not(.parent) .sync-chip .sc-txt:not(.sc-cloud),
+  body:not(.parent) .sync-chip .sc-arrow,
+  body:not(.parent) .sync-chip .sc-saved{display:none}
+  body:not(.parent) .sync-chip .sc-dot{background:#8FA0CE}
+  body:not(.parent) .mission{background:#fff;border-color:rgba(255,255,255,.9);box-shadow:0 14px 30px rgba(3,7,22,.45);color:#20264A}
+  body:not(.parent) .reward{background:#fff;box-shadow:0 14px 30px rgba(3,7,22,.45);color:#20264A}
+  body:not(.parent) .panel,
+  body:not(.parent) .goal-card,
+  body:not(.parent) .week-card,
+  body:not(.parent) .coupon-row,
+  body:not(.parent) .empty{color:#20264A}
+
+  /* 좁은 화면: 항로 노드를 작게 · 세 줄 */
+  @media (max-width:759px){
+    .planet-map{height:300px}
+    .route-node{width:88px;padding:6px 3px 5px;border-radius:14px}
+    .route-node .rn-ico{font-size:22px}
+    .route-node .rn-name{font-size:11px;margin-top:2px}
+    .route-node .rn-at{font-size:9px}
+    .route-node .rn-flag{font-size:13px;top:-7px;right:-4px}
+    .route-rocket{font-size:22px}
+  }
+
+  /* 넉넉한 화면에서 아이 모드 카드를 크게 */
+  @media (min-width:900px) and (min-height:820px){
+    body:not(.parent) .mission{min-height:196px;padding:15px 17px 13px}
+    body:not(.parent) .m-emoji{width:58px;height:58px;font-size:32px;border-radius:19px}
+    body:not(.parent) .m-title{font-size:22px}
+    body:not(.parent) .m-crit{font-size:13px}
+    body:not(.parent) .reward{min-height:210px}
+  }
+
+  /* ---------- 부모 모드: 밝은 관제실 ---------- */
+  body.parent{
+    background:
+      linear-gradient(180deg,#F5F7FB 0%, #EAEEF6 55%, #E2E7F0 100%);
+    color:#1B2138;
+  }
+  body.parent::before{
+    background-image:
+      linear-gradient(rgba(60,80,130,.06) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(60,80,130,.06) 1px, transparent 1px);
+    background-size:36px 36px, 36px 36px;
+    opacity:.9;
+  }
+  body.parent .topbar{
+    background:linear-gradient(120deg,#FFFFFF,#EFF2F9);
+    color:#1B2138;
+    box-shadow:0 2px 12px rgba(24,36,70,.12);
+    border-bottom:1px solid rgba(24,36,70,.10);
+  }
+  body.parent .topbar::after{opacity:.18}
+  body.parent .brand-text h1{color:#1B2138}
+  body.parent .brand-text p{color:#5C6285}
+  body.parent .brand-badge{background:linear-gradient(150deg,#E9EEFF,#CDD8F6);box-shadow:inset 0 -3px 0 rgba(30,50,110,.10);font-size:21px}
+  body.parent .lv-chip{background:#fff;border-color:#DCE2F2;color:#3F4A7C}
+  body.parent .lv-chip .lv-life{color:#7A84A8;display:inline}
+  body.parent .lv-chip .lv-life b{color:#B98600}
+  body.parent .icon-btn{background:#fff;border-color:#DCE2F2;color:#3F4A7C}
+  body.parent .icon-btn:hover{background:#F4F7FF}
+  body.parent .tabs{background:rgba(255,255,255,.94);border-bottom-color:rgba(24,36,70,.10)}
+  body.parent .tab{background:#fff;color:#5C6285;box-shadow:0 1px 4px rgba(24,36,70,.08)}
+  body.parent .tab.active{background:linear-gradient(140deg,#3D4E93,#22305F);color:#fff}
+  body.parent .view-head h2,
+  body.parent .history h2{color:#1B2138}
+  body.parent .view-head .sub{color:#6F7597}
+  body.parent .tip{color:#6F7597}
+  body.parent .loop{background:rgba(255,255,255,.8);border-color:rgba(24,36,70,.12)}
+  body.parent .loop-step{background:#fff;color:#3F4A7C;box-shadow:0 2px 8px rgba(24,36,70,.08)}
+  body.parent .sync-chip{font-size:11.5px;background:#fff;border-color:#DCE2F2}
+  body.parent .parent-banner{position:sticky;top:var(--shellH,0px);z-index:26}
+  body.parent .mission{box-shadow:0 6px 16px rgba(24,36,70,.08)}
+  body.parent .reward{box-shadow:0 6px 16px rgba(24,36,70,.08)}
+  .console-tag{
+    display:none;margin-top:3px;font-size:11px;font-weight:900;letter-spacing:.02em;
+    color:#3F4A7C;background:#E7ECFF;border:1.5px solid #D3DCF6;border-radius:999px;padding:2px 8px;width:max-content;
+    max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  body.parent .console-tag{display:inline-flex;align-items:center;gap:4px}
+  /* 좁은 화면에서는 관제실 표시를 숨긴다(상단 바가 좁아져 제목이 잘리는 것을 막음) */
+  @media (max-width:700px){
+    body.parent .console-tag{display:none}
+    body.parent .lv-chip #lvText,
+    body.parent .lv-chip .lv-life{display:none}
+  }
+
+  /* ---------- 별 비행(연료 모션) ---------- */
+  .flight-layer{position:fixed;inset:0;pointer-events:none;z-index:88;overflow:hidden}
+  .fly-star{
+    position:fixed;left:0;top:0;font-size:26px;line-height:1;pointer-events:none;
+    filter:drop-shadow(0 0 8px rgba(255,214,102,.95));
+    will-change:transform,opacity;
+  }
+  .fly-trail{position:fixed;width:7px;height:7px;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle,#FFF3C4,#FFC93C 60%,rgba(255,180,20,0) 70%);opacity:.9;animation:trailFade .5s ease-out forwards}
+  @keyframes trailFade{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(.3)}}
+  .star-pill.receive{animation:pillReceive .6s cubic-bezier(.3,1.7,.5,1)}
+  @keyframes pillReceive{0%{transform:scale(1)}30%{transform:scale(1.22) rotate(2deg)}60%{transform:scale(.96)}100%{transform:scale(1)}}
+
+  /* ---------- 미션 탭 미니 항로 ---------- */
+  .mini-route{
+    position:relative;display:flex;align-items:center;gap:10px;
+    padding:8px 12px 6px;border-radius:18px;margin:0 0 10px;
+    background:linear-gradient(120deg,rgba(30,44,104,.92),rgba(18,28,72,.86));
+    border:1.5px solid rgba(150,175,255,.28);color:#DCE4FF;
+    box-shadow:0 10px 24px rgba(3,7,22,.4);
+  }
+  body.parent .mini-route{background:linear-gradient(120deg,#FFFFFF,#EEF2FB);border-color:#DCE2F2;color:#3F4A7C;box-shadow:0 4px 12px rgba(24,36,70,.08)}
+  .mini-route .mr-ico{font-size:22px;flex:none;line-height:1}
+  .mini-route .mr-main{flex:1;min-width:0}
+  .mini-route .mr-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:11.5px;font-weight:900;letter-spacing:-.01em}
+  .mini-route .mr-top b{font-size:12.5px}
+  .mini-route .mr-goal{color:#FFE08A}
+  body.parent .mini-route .mr-goal{color:#B98600}
+  .mini-route .mr-svg{position:relative;height:34px;margin-top:1px}
+  .mini-route svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .mr-base{fill:none;stroke:rgba(160,180,255,.32);stroke-width:2.4;stroke-dasharray:1 7;stroke-linecap:round}
+  .mr-done{fill:none;stroke:#FFD35C;stroke-width:3.2;stroke-linecap:round;filter:drop-shadow(0 0 4px rgba(255,201,60,.6))}
+  .mr-stop{fill:rgba(196,210,255,.6)}
+  .mr-stop.reached{fill:#FFD35C}
+  .mr-rocket{position:absolute;font-size:16px;transform:translate(-50%,-52%);transition:left .5s ease, top .5s ease;filter:drop-shadow(0 0 6px rgba(255,220,120,.8))}
+
+  /* ---------- 우주 항로 맵 ---------- */
+  .planet-map{position:relative;display:block;height:250px;margin-top:16px}
+  .planet-map .route-svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+  .route-base{fill:none;stroke:rgba(170,190,255,.30);stroke-width:2.8;stroke-dasharray:2 10;stroke-linecap:round}
+  .route-done{fill:none;stroke:#FFD35C;stroke-width:4.2;stroke-linecap:round;filter:drop-shadow(0 0 6px rgba(255,201,60,.65))}
+  .route-node{
+    position:absolute;transform:translate(-50%,-50%);width:98px;padding:8px 4px 7px;
+    border-radius:16px;background:#fff;border:2px solid rgba(255,255,255,.7);
+    box-shadow:0 10px 22px rgba(3,7,22,.4);text-align:center;color:#2A3260;z-index:2;
+  }
+  .route-node .rn-ico{font-size:26px;line-height:1.1;display:block;filter:grayscale(.7);opacity:.55}
+  .route-node .rn-name{display:block;font-size:12.5px;font-weight:900;margin-top:3px;color:#8A90B0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .route-node .rn-at{display:block;font-size:10px;font-weight:800;color:#AEB5D0;font-variant-numeric:tabular-nums}
+  .route-node .rn-flag{display:none;position:absolute;top:-9px;right:-6px;font-size:15px}
+  .route-node.reached{background:linear-gradient(160deg,#F4FFF9,#ECF6FF);border-color:#BFE8D8}
+  .route-node.reached .rn-ico{filter:none;opacity:1}
+  .route-node.reached .rn-name{color:#2F6E58}
+  .route-node.reached .rn-at{color:#57907C}
+  .route-node.reached .rn-flag{display:block}
+  .route-node.current{background:linear-gradient(160deg,#FFFDF3,#FFF2CE);border-color:#FFD35C;box-shadow:0 12px 26px rgba(255,201,60,.35)}
+  .route-node.current .rn-ico{filter:none;opacity:1;animation:bob 2.6s ease-in-out infinite}
+  .route-node.current .rn-name{color:#7A4B00}
+  .route-node.current .rn-at{color:#A2761C}
+  .route-node.next{border-color:#9FB6FF;box-shadow:0 0 0 4px rgba(159,182,255,.22), 0 12px 26px rgba(3,7,22,.45);animation:nextGlow 2.6s ease-in-out infinite}
+  @keyframes nextGlow{0%,100%{box-shadow:0 0 0 3px rgba(159,182,255,.18),0 12px 26px rgba(3,7,22,.45)}50%{box-shadow:0 0 0 9px rgba(159,182,255,.06),0 12px 26px rgba(3,7,22,.45)}}
+  .route-rocket{position:absolute;font-size:26px;transform:translate(-50%,-50%);z-index:1;filter:drop-shadow(0 0 9px rgba(255,220,120,.9));transition:left .7s ease, top .7s ease}
+  .route-rocket::after{
+    content:"";position:absolute;left:50%;top:50%;width:34px;height:34px;border-radius:50%;
+    transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,214,102,.35),rgba(255,214,102,0) 70%);z-index:-1;
+  }
+
+  /* ---------- 행성 착륙 연출 ---------- */
+  .landing{position:fixed;inset:0;z-index:92;display:grid;place-items:center;
+    background:radial-gradient(circle at 50% 38%, rgba(46,66,150,.94), rgba(5,8,26,.97) 72%);
+    backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:fadeIn .28s ease-out;padding:20px}
+  .landing[hidden]{display:none}
+  .landing::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:radial-gradient(circle, rgba(255,255,255,.9) 1.3px, transparent 2px), radial-gradient(circle, rgba(255,224,138,.8) 1.6px, transparent 2.2px);
+    background-size:210px 170px, 320px 250px;opacity:.75}
+  .landing-card{position:relative;text-align:center;color:#fff;max-width:440px}
+  .landing-planet{font-size:118px;line-height:1;display:block;animation:landingPop 1s cubic-bezier(.2,1.5,.4,1);filter:drop-shadow(0 14px 26px rgba(255,200,80,.35))}
+  .landing-kicker{margin-top:12px;font-size:12px;font-weight:900;letter-spacing:.22em;color:#FFE08A}
+  .landing-name{font-size:36px;font-weight:900;letter-spacing:-.03em;margin-top:4px}
+  .landing-title{margin-top:6px;font-size:15px;font-weight:800;color:#C9D4FF}
+  .landing-stars{margin-top:10px;font-size:13px;font-weight:900;color:#FFE08A}
+  .landing-hint{margin-top:16px;font-size:11.5px;font-weight:800;color:#8FA0CE}
+  @keyframes landingPop{0%{opacity:0;transform:scale(.2) rotate(-32deg)}58%{opacity:1;transform:scale(1.14) rotate(5deg)}100%{opacity:1;transform:scale(1) rotate(0)}}
+
+  /* 아이패드 가로(768 높이)에서 미션·목표·주간 성장이 한 화면에 들어오도록 압축 */
+  @media (max-height:800px) and (min-width:900px){
+    .mini-route{padding:5px 11px 3px;margin-bottom:8px;border-radius:16px}
+    .mini-route .mr-svg{height:24px}
+    .mini-route .mr-ico{font-size:18px}
+    .sync-strip{margin-bottom:4px}
+    .view-head{margin-bottom:7px}
+    .view-head h2{font-size:21px}
+    .view-head .sub{font-size:12px}
+    main{padding-top:10px;padding-bottom:10px}
+    .mission{min-height:150px}
+    .bottom-row{margin-top:10px}
+    .goal-card,.week-card{min-height:74px;padding:9px 13px}
+    .tip{margin-top:6px}
+  }
+
+  /* 낮은 가로 화면(844×390 등): 상단바·탭을 납작하게, 스크롤을 가리지 않게 sticky 해제 */
+  @media (max-height:430px) and (orientation:landscape){
+    .top-shell{position:static}
+    .topbar{padding-top:6px;padding-bottom:6px}
+    .brand-badge{width:34px;height:34px;border-radius:11px;font-size:17px}
+    .brand-text h1{font-size:16px}
+    .brand-text p{display:none}
+    .star-pill{font-size:18px;padding:4px 9px 5px;box-shadow:0 3px 0 #DCA619}
+    .icon-btn{width:34px;height:34px;border-radius:10px;font-size:15px}
+    .tabs{padding-top:4px;padding-bottom:4px}
+    .tab{padding:6px 10px;font-size:12.5px}
+    main{padding-top:8px}
+    .mini-route{padding:6px 10px 4px;margin-bottom:8px}
+    .mini-route .mr-svg{height:26px}
+    .planet-map{height:190px}
+    body.parent .parent-banner{position:static}
+  }
 </style>
 </head>
 <body>
@@ -802,6 +1064,7 @@
       <div class="brand-text">
         <h1>도하의 별 모으기</h1>
         <p id="dayLine">오늘의 작은 별이, 내일의 우주가 돼 ✨</p>
+        <span class="console-tag" id="consoleTag">🛠️ 관제실 · 부모 모드</span>
       </div>
     </div>
     <div class="hud">
@@ -851,6 +1114,7 @@
 
   <!-- ===== 오늘의 미션 ===== -->
   <section class="view" id="view-missions" role="tabpanel" aria-labelledby="tabMissions">
+    <div class="mini-route" id="miniRoute" aria-label="달까지 가는 미니 항로"></div>
     <div class="view-head">
       <div>
         <h2 id="missionHead">🌞 오늘의 미션</h2>
@@ -1065,6 +1329,20 @@
   </div>
 </div>
 
+<div class="flight-layer" id="flightLayer" aria-hidden="true"></div>
+
+<!-- ===== 행성 착륙 연출 ===== -->
+<div class="landing" id="landingOverlay" role="dialog" aria-modal="true" aria-label="행성 착륙" hidden>
+  <div class="landing-card">
+    <span class="landing-planet" id="landingPlanet" aria-hidden="true">🌕</span>
+    <div class="landing-kicker">LANDED · 착륙 성공</div>
+    <div class="landing-name" id="landingName">달</div>
+    <div class="landing-title" id="landingTitle">새로운 칭호: 달 탐험가</div>
+    <div class="landing-stars" id="landingStars">누적 별 30개</div>
+    <p class="landing-hint">여기를 누르면 계속해요</p>
+  </div>
+</div>
+
 <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
 <div class="confetti-layer" id="confettiLayer" aria-hidden="true"></div>
 
@@ -1221,7 +1499,9 @@
       days: {},
       log: [],
       coupons: [],
-      weekBadges: []
+      weekBadges: [],
+      configUpdatedAt: null,
+      landings: []
     };
   }
 
@@ -1371,7 +1651,11 @@
       days: normDays(s.days),
       log: normLog(s.log),
       coupons: normCoupons(s.coupons),
-      weekBadges: Array.isArray(s.weekBadges) ? s.weekBadges.filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(String(k)); }).slice(-60) : []
+      weekBadges: Array.isArray(s.weekBadges) ? s.weekBadges.filter(function (k) { return /^\d{4}-\d{2}-\d{2}$/.test(String(k)); }).slice(-60) : [],
+      configUpdatedAt: s.configUpdatedAt ? String(s.configUpdatedAt) : null,
+      landings: Array.isArray(s.landings) ? s.landings.map(function (n) { return parseInt(n, 10); })
+        .filter(function (n) { return isFinite(n) && n > 0 && n < LEVELS.length; })
+        .filter(function (n, i, arr) { return arr.indexOf(n) === i; }) : []
     };
   }
 
@@ -1450,6 +1734,13 @@
   function save() {
     if (saveTimer) clearTimeout(saveTimer);
     saveTimer = setTimeout(function () { saveTimer = null; saveNow(); }, 120);
+  }
+
+  // 설정(미션·소원권·PIN·목표·음소거)이 바뀐 시각을 따로 남긴다.
+  // 예전에는 로그(log)의 마지막 시각으로 설정 최신 여부를 정했는데, 로그는 400줄에서 밀리기 때문에
+  // 설정 변경이 오래된 기록으로 보여 다른 기기의 설정에 덮이는 일이 있었다.
+  function markConfig() {
+    state.configUpdatedAt = new Date().toISOString();
   }
 
   function activeMissions(d) {
@@ -1734,6 +2025,7 @@
     var grid = $('#missionGrid');
     grid.innerHTML = list.map(missionCardHTML).join('') +
       '<button class="add-tile" type="button" id="addMission" aria-label="새 미션 추가">＋ 미션 추가</button>';
+    buildMiniRoute();
   }
 
   /* ---------- 목표 소원권 카드 ---------- */
@@ -1880,15 +2172,7 @@
         '<div class="eh-next">' + (li.next ? ('다음 행성까지 ' + li.pct + '%') : '모든 행성을 탐험했어요 ✨') + '</div>' +
       '</div>';
 
-    $('#planetMap').innerHTML = LEVELS.map(function (l) {
-      var reached = state.lifetime >= l.at;
-      var cur = li.idx === l.i;
-      return '<div class="planet' + (cur ? ' current' : (reached ? ' reached' : '')) + '">' +
-        '<span class="p-ico" aria-hidden="true">' + l.icon + '</span>' +
-        '<span class="p-name">' + l.name + '</span>' +
-        '<span class="p-at">' + (l.at === 0 ? '출발' : '누적 ' + l.at + '⭐') + '</span>' +
-      '</div>';
-    }).join('');
+    buildRouteMap();
 
     var wk = weekKeyOf();
     var dates = weekDates(wk);
@@ -1901,7 +2185,7 @@
       return '<div class="ws-day' + (ok ? ' ok' : '') + (k === today ? ' today' : '') + (future ? ' future' : '') + '">' +
         '<span class="d">' + labels[i] + '</span>' +
         '<span class="v">' + doneCount(k) + '</span>' +
-        '<span class="s">' + (ok ? '성공' : (future ? '·' : '아쉬움')) + '</span>' +
+        '<span class="s">' + (ok ? '성공' : (future ? '·' : (k === today ? '도전 중 🚀' : '아쉬움'))) + '</span>' +
       '</div>';
     }).join('');
 
@@ -1932,6 +2216,245 @@
       '</div>' +
       '<div class="badge-list">' + badgeList + '</div>';
   }
+
+  /* ============================================================
+     우주 항로 (SVG 지그재그 점선 · 🚀 위치 · 🚩 정복)
+     ============================================================ */
+  function routePointSet(wide) {
+    if (wide) {
+      var xs = [52, 192, 332, 472, 612, 752, 898];
+      var ys = [168, 72, 152, 58, 144, 66, 160];
+      var p = [];
+      for (var i = 0; i < xs.length; i++) p.push({ x: xs[i], y: ys[i] });
+      return { w: 960, h: 232, pts: p };
+    }
+    // 좁은 화면: 세 줄 지그재그(오른쪽으로 → 아래 → 왼쪽으로)
+    return {
+      w: 360, h: 330,
+      pts: [
+        { x: 62, y: 48 }, { x: 180, y: 48 }, { x: 298, y: 48 },
+        { x: 298, y: 172 }, { x: 180, y: 172 }, { x: 62, y: 172 },
+        { x: 180, y: 296 }
+      ]
+    };
+  }
+
+  function routePathD(pts) {
+    if (!pts || !pts.length) return '';
+    var d = 'M' + pts[0].x + ' ' + pts[0].y;
+    for (var i = 1; i < pts.length; i++) {
+      var p0 = pts[i - 1], p1 = pts[i];
+      var mx = (p0.x + p1.x) / 2;
+      d += ' C' + mx + ' ' + p0.y + ', ' + mx + ' ' + p1.y + ', ' + p1.x + ' ' + p1.y;
+    }
+    return d;
+  }
+
+  function svgEL(name) { return document.createElementNS('http://www.w3.org/2000/svg', name); }
+
+  // 각 행성 지점까지의 경로 길이(누적)를 잰다.
+  function routeLengths(pts, w, h) {
+    var svg = svgEL('svg');
+    svg.setAttribute('viewBox', '0 0 ' + w + ' ' + h);
+    svg.style.cssText = 'position:absolute;width:0;height:0;opacity:0;pointer-events:none';
+    document.body.appendChild(svg);
+    var cum = [0];
+    for (var i = 1; i < pts.length; i++) {
+      var p = svgEL('path');
+      p.setAttribute('d', routePathD(pts.slice(0, i + 1)));
+      svg.appendChild(p);
+      cum.push(p.getTotalLength());
+    }
+    svg.remove();
+    return { cum: cum, total: cum[cum.length - 1] };
+  }
+
+  function pointOnPath(path, L) {
+    var total = path.getTotalLength();
+    L = Math.max(0, Math.min(total, L));
+    var p = path.getPointAtLength(L);
+    var a = path.getPointAtLength(Math.max(0, L - 10));
+    var b = path.getPointAtLength(Math.min(total, L + 10));
+    return { x: p.x, y: p.y, angle: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI };
+  }
+
+  function buildRouteMap() {
+    var el = $('#planetMap');
+    if (!el) return;
+    var wide = window.innerWidth >= 760;
+    var set = routePointSet(wide);
+    var d = routePathD(set.pts);
+    var li = levelInfo(state.lifetime);
+
+    var svg = '<svg class="route-svg" viewBox="0 0 ' + set.w + ' ' + set.h + '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+      '<defs><linearGradient id="routeGold" x1="0" y1="0" x2="1" y2="1">' +
+        '<stop offset="0%" stop-color="#FFE9A8"/><stop offset="55%" stop-color="#FFC93C"/><stop offset="100%" stop-color="#FFB01F"/>' +
+      '</linearGradient></defs>' +
+      '<path class="route-base" d="' + d + '"/>' +
+      '<path class="route-done" id="routeDone" d="' + d + '"/>' +
+    '</svg>';
+
+    var nodes = LEVELS.map(function (l, i) {
+      var reached = state.lifetime >= l.at;
+      var cur = li.idx === i;
+      var next = li.next && i === li.idx + 1;
+      var pt = set.pts[i];
+      return '<div class="route-node' + (cur ? ' current' : (reached ? ' reached' : '')) + (next ? ' next' : '') + '" ' +
+        'style="left:' + (pt.x / set.w * 100).toFixed(3) + '%;top:' + (pt.y / set.h * 100).toFixed(3) + '%" ' +
+        'title="' + esc(l.name) + ' · 누적 ' + l.at + '⭐">' +
+          '<span class="rn-flag" aria-hidden="true">🚩</span>' +
+          '<span class="rn-ico" aria-hidden="true">' + l.icon + '</span>' +
+          '<span class="rn-name">' + esc(l.name) + '</span>' +
+          '<span class="rn-at">' + (l.at === 0 ? '출발' : '누적 ' + l.at + '⭐') + '</span>' +
+        '</div>';
+    }).join('');
+
+    el.innerHTML = svg + nodes + '<div class="route-rocket" id="routeRocket" aria-hidden="true">🚀</div>';
+    paintRoute(set, wide);
+  }
+
+  function paintRoute(set, wide) {
+    var done = $('#routeDone');
+    var rocket = $('#routeRocket');
+    if (!done || !rocket) return;
+    var len = routeLengths(set.pts, set.w, set.h);
+    var li = levelInfo(state.lifetime);
+    var L;
+    if (!li.next) {
+      L = len.total;
+    } else {
+      var from = len.cum[li.idx], to = len.cum[Math.min(li.idx + 1, len.cum.length - 1)];
+      var span = Math.max(1, li.next.at - li.cur.at);
+      var frac = Math.min(1, Math.max(0, (state.lifetime - li.cur.at) / span));
+      L = from + (to - from) * frac;
+    }
+    var t = len.total ? Math.max(0, Math.min(1, L / len.total)) : 0;
+    done.setAttribute('stroke-dasharray', String(len.total));
+    done.setAttribute('stroke-dashoffset', String(len.total * (1 - t)));
+    var pos = pointOnPath(done, L);
+    rocket.style.left = (pos.x / set.w * 100).toFixed(3) + '%';
+    rocket.style.top = (pos.y / set.h * 100).toFixed(3) + '%';
+    if (wide && pos.angle > -80 && pos.angle < 80) {
+      rocket.style.transform = 'translate(-50%,-50%) rotate(' + (pos.angle + 45).toFixed(1) + 'deg)';
+    } else {
+      rocket.style.transform = 'translate(-50%,-50%)';
+    }
+  }
+
+  /* ---------- 미션 탭 위 미니 항로 ---------- */
+  function buildMiniRoute() {
+    var el = $('#miniRoute');
+    if (!el) return;
+    var li = levelInfo(state.lifetime);
+    var next = li.next;
+    var remain = next ? Math.max(0, next.at - state.lifetime) : 0;
+    var from = li.cur.at;
+    var to = next ? next.at : li.cur.at + 1;
+    var span = Math.max(1, to - from);
+    var steps = Math.max(1, Math.round(span / 5));          // 5별 단위 기착지
+    var W = 600, H = 30, pad = 14;
+    var pts = [], dots = [];
+    for (var i = 0; i <= steps; i++) {
+      var x = pad + (W - pad * 2) * (i / steps);
+      var y = 15 + Math.sin(i * 0.85) * 5.5;
+      pts.push({ x: x, y: y });
+      dots.push('<circle class="mr-stop' + (i / steps <= (state.lifetime - from) / span ? ' reached' : '') + '" cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (steps > 24 ? '1.7' : '2.6') + '"/>');
+    }
+    var d = routePathD(pts);
+    var len = routeLengths(pts, W, H);
+    var frac = next ? Math.min(1, Math.max(0, (state.lifetime - from) / span)) : 1;
+    var L = len.total * frac;
+    var fracPct = Math.max(0, Math.min(100, (L / (len.total || 1)) * 100));
+    var rocketPct = Math.max(3.5, Math.min(96.5, fracPct));
+
+    el.innerHTML = '' +
+      '<span class="mr-ico" aria-hidden="true">' + li.cur.icon + '</span>' +
+      '<div class="mr-main">' +
+        '<div class="mr-top">' +
+          '<b>' + (next ? (esc(next.name) + '까지 ' + remain + '⭐') : '새로운 우주 도착! ✨') + '</b>' +
+          '<span class="mr-goal">' + (next ? '누적 ' + state.lifetime + ' / ' + next.at + '⭐' : '누적 ' + state.lifetime + '⭐') + '</span>' +
+        '</div>' +
+        '<div class="mr-svg">' +
+          '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+            '<path class="mr-base" d="' + d + '"/>' +
+            '<path class="mr-done" id="miniDone" d="' + d + '" stroke-dasharray="' + len.total.toFixed(2) + '" stroke-dashoffset="' + (len.total * (1 - frac)).toFixed(2) + '"/>' +
+            dots.join('') +
+          '</svg>' +
+          '<span class="mr-rocket" style="left:' + rocketPct.toFixed(2) + '%;top:52%">🚀</span>' +
+        '</div>' +
+      '</div>' +
+      '<span class="mr-ico" aria-hidden="true">' + (next ? next.icon : '✨') + '</span>';
+  }
+
+  /* ============================================================
+     별이 상단 별통으로 날아가는 연료 모션
+     ============================================================ */
+  function flyStar(card, stars) {
+    if (!card || reduceMotion()) return;
+    var layer = $('#flightLayer');
+    if (!layer) return;
+    var from = card.getBoundingClientRect();
+    var to = starPillEl.getBoundingClientRect();
+    var sx0 = from.left + from.width / 2, sy0 = from.top + from.height / 2;
+    var tx = to.left + to.width / 2, ty = to.top + to.height / 2;
+    var cx = sx0 + (tx - sx0) * 0.32, cy = Math.min(sy0, ty) - Math.max(70, Math.abs(ty - sy0) * 0.45);
+    var el = document.createElement('div');
+    el.className = 'fly-star';
+    el.textContent = '⭐';
+    if (stars >= 2) el.style.fontSize = '30px';
+    layer.appendChild(el);
+    var t0 = performance.now(), dur = 760, lastTrail = 0;
+    function frame(now) {
+      var p = Math.min(1, (now - t0) / dur);
+      var e = p * p * (3 - 2 * p);
+      var u = 1 - e;
+      var x = u * u * sx0 + 2 * u * e * cx + e * e * tx;
+      var y = u * u * sy0 + 2 * u * e * cy + e * e * ty;
+      var scale = 1.15 - 0.45 * e;
+      var rot = -14 + 28 * e;
+      el.style.transform = 'translate(' + (x - 13) + 'px,' + (y - 13) + 'px) scale(' + scale.toFixed(3) + ') rotate(' + rot.toFixed(1) + 'deg)';
+      if (now - lastTrail > 55 && p < 0.95) {
+        lastTrail = now;
+        var tr = document.createElement('span');
+        tr.className = 'fly-trail';
+        tr.style.left = (x - 3) + 'px';
+        tr.style.top = (y - 3) + 'px';
+        layer.appendChild(tr);
+        setTimeout(function () { tr.remove(); }, 520);
+      }
+      if (p < 1) requestAnimationFrame(frame);
+      else {
+        el.remove();
+        starPillEl.classList.remove('receive');
+        void starPillEl.offsetWidth;
+        starPillEl.classList.add('receive');
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* ============================================================
+     행성 첫 도착 착륙 연출 (3초 · 한 번만)
+     ============================================================ */
+  var landingTimer = null;
+  function showLanding(li) {
+    var box = $('#landingOverlay');
+    if (!box) return;
+    $('#landingPlanet').textContent = li.cur.icon;
+    $('#landingName').textContent = li.cur.name;
+    $('#landingTitle').textContent = '새로운 칭호: ' + li.cur.title;
+    $('#landingStars').textContent = '누적 별 ' + state.lifetime + '개 · Lv.' + li.lv;
+    box.hidden = false;
+    if (landingTimer) clearTimeout(landingTimer);
+    landingTimer = setTimeout(hideLanding, reduceMotion() ? 1200 : 3000);
+  }
+  function hideLanding() {
+    var box = $('#landingOverlay');
+    if (landingTimer) { clearTimeout(landingTimer); landingTimer = null; }
+    if (box) box.hidden = true;
+  }
+  var landingBox = $('#landingOverlay');
+  if (landingBox) landingBox.addEventListener('click', hideLanding);
 
   function renderAll() {
     renderMissions();
@@ -1998,7 +2521,14 @@
     $('#lvIcon').textContent = li.cur.icon;
     sfxLevel();
     confettiBurst(80);
-    toast(li.cur.icon + ' ' + li.cur.name + ' 도착! 칭호: ' + li.cur.title);
+    if (!state.landings) state.landings = [];
+    if (state.landings.indexOf(li.idx) < 0) {
+      state.landings.push(li.idx);
+      save();                       // 착륙 연출은 행성마다 한 번만
+      showLanding(li);
+    } else {
+      toast(li.cur.icon + ' ' + li.cur.name + ' 도착! 칭호: ' + li.cur.title);
+    }
   }
 
   function checkWeekBadge() {
@@ -2047,6 +2577,7 @@
     stampEffect(id, m.stars);
     sfxStamp();
     toast('+' + m.stars + '⭐  ' + m.title + ' 완료!');
+    flyStar($('.mission[data-id="' + id + '"]'), m.stars);
 
     var doneNow = Object.keys(rec.m).length;
     if (beforeDone < SUCCESS_DAYS_GOAL && doneNow === SUCCESS_DAYS_GOAL) {
@@ -2066,6 +2597,21 @@
 
     var card = $('.mission[data-id="' + id + '"]');
     if (card) { try { card.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function confirmUndo(id) {
+    var today = todayKey();
+    var rec = state.days[today];
+    if (!rec || !rec.m[id]) return;
+    var m = null;
+    activeMissions().forEach(function (x) { if (x.id === id) m = x; });
+    var stars = m ? m.stars : 0;
+    askConfirm({
+      title: '별을 돌려놓을까요?',
+      message: '‘' + (m ? m.title : '미션') + '’을 완료에서 빼고 별 −' + stars + '⭐ 를 되돌려요.',
+      okText: '되돌리기',
+      danger: true
+    }).then(function (ok) { if (ok) undoMission(id); });
   }
 
   function undoMission(id) {
@@ -2292,21 +2838,60 @@
     document.body.classList.add('parent');
     lockBtn.textContent = '🔓';
     lockBtn.setAttribute('aria-pressed', 'true');
+    parentIdleAt = Date.now();
     sfxTick();
-    toast('🔓 부모 모드! 카드의 ✏️ 🗑️ 로 고칠 수 있어요');
+    toast('🔓 관제실(부모 모드)! 카드의 ✏️ 🗑️ 로 고칠 수 있어요');
     renderMissions();
     renderRewards();
+    updateShellH();
     $('.parent-banner').scrollIntoView({ block: 'nearest', behavior: reduceMotion() ? 'auto' : 'smooth' });
   }
   function lockParent() {
     document.body.classList.remove('parent');
     lockBtn.textContent = '🔒';
     lockBtn.setAttribute('aria-pressed', 'false');
+    closeAllModals();
     renderMissions();
     renderRewards();
     toast('🔒 부모 모드를 껐어요');
   }
   $('#parentExit').addEventListener('click', lockParent);
+
+  /* ---------- 관제실 자동 잠금 (일정 시간 미조작) ---------- */
+  var PARENT_IDLE_MS = 5 * 60 * 1000;
+  var parentIdleAt = Date.now();
+  function noteActivity() { parentIdleAt = Date.now(); }
+  document.addEventListener('pointerdown', noteActivity, true);
+  document.addEventListener('keydown', noteActivity, true);
+  document.addEventListener('touchstart', noteActivity, { capture: true, passive: true });
+  setInterval(function () {
+    if (!document.body.classList.contains('parent')) return;
+    if (document.querySelector('.modal:not([hidden])')) return;
+    if (Date.now() - parentIdleAt > PARENT_IDLE_MS) {
+      lockParent();
+      toast('⏰ 오래 그대로여서 부모 모드를 잠갔어요');
+    }
+  }, 20000);
+
+  function closeAllModals() {
+    $$('.modal:not([hidden])').forEach(function (m) { m.hidden = true; });
+    document.body.style.overflow = '';
+  }
+
+  /* ---------- 화면 크기: 상단 띠 높이 · 항로 다시 그리기 ---------- */
+  var resizeTimer = null;
+  function updateShellH() {
+    var shell = $('.top-shell');
+    if (shell) document.documentElement.style.setProperty('--shellH', shell.offsetHeight + 'px');
+  }
+  window.addEventListener('resize', function () {
+    if (resizeTimer) clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () {
+      updateShellH();
+      buildMiniRoute();
+      if (!$('#view-explore').classList.contains('hidden')) buildRouteMap();
+    }, 180);
+  });
 
   /* ---------- PIN 변경 ---------- */
   var pinChangeModal = $('#pinChangeModal');
@@ -2325,6 +2910,7 @@
     if (!/^\d{4}$/.test(a)) { $('#pinChangeError').textContent = '숫자 4자리로 정해 주세요.'; sfxError(); return; }
     if (a !== b) { $('#pinChangeError').textContent = '두 번 입력한 PIN이 달라요.'; sfxError(); return; }
     state.pin = a;
+    markConfig();
     saveNow();
     closeModal(pinChangeModal);
     sfxTick();
@@ -2370,6 +2956,7 @@
 
   $('#muteBtn').addEventListener('click', function () {
     state.muted = !state.muted;
+    markConfig();
     save();
     updateHud(false);
     if (!state.muted) sfxTick();
@@ -2383,6 +2970,7 @@
     var pick = e.target.closest('[data-pick]');
     if (pick) {
       state.goalRewardId = pick.dataset.pick;
+      markConfig();
       save();
       renderGoal();
       renderRewards();
@@ -2394,6 +2982,7 @@
     if (goalBtn) {
       var id = goalBtn.dataset.goal;
       state.goalRewardId = state.goalRewardId === id ? null : id;
+      markConfig();
       save();
       renderGoal();
       renderRewards();
@@ -2641,6 +3230,7 @@
         state.rewards.push({ id: uid(), emoji: emoji.slice(0, 8), title: name.slice(0, 40), cost: stars, perWeek: null, sub: '' });
       }
     }
+    markConfig();
     save();
     renderAll();
     closeModal(editModal);
@@ -2663,6 +3253,7 @@
       ['weekday', 'weekend'].forEach(function (k) {
         state.missions[k] = state.missions[k].filter(function (x) { return x.id !== id; });
       });
+      markConfig();
       save();
       renderAll();
       toast('미션을 지웠어요');
@@ -2681,6 +3272,7 @@
       if (!ok) return;
       state.rewards = state.rewards.filter(function (x) { return x.id !== id; });
       if (state.goalRewardId === id) state.goalRewardId = null;
+      markConfig();
       save();
       renderAll();
       toast('소원권을 지웠어요');
@@ -2705,7 +3297,7 @@
       else deleteMission(id);
       return;
     }
-    if (e.target.closest('.undo')) { undoMission(id); return; }
+    if (e.target.closest('.undo')) { confirmUndo(id); return; }
     completeMission(id);
   });
   missionGrid.addEventListener('keydown', function (e) {
@@ -2714,7 +3306,7 @@
     if (!card || e.target !== card) return;
     e.preventDefault();
     var today = todayKey();
-    if (state.days[today] && state.days[today].m[card.dataset.id]) undoMission(card.dataset.id);
+    if (state.days[today] && state.days[today].m[card.dataset.id]) confirmUndo(card.dataset.id);
     else completeMission(card.dataset.id);
   });
 
@@ -2824,11 +3416,13 @@
        최신 상태를 돌려주므로, 두 기기가 동시에 찍어도 기록이 사라지지 않는다.
      · 충돌한 뒤에는 base(마지막으로 서버와 맞춘 상태)를 기준으로 3-way 머지를 해서 다시 올린다.
      ============================================================ */
-  var SYNC_URL = 'https://doha-star-sync.kimyeongu.workers.dev';
+  // 배포 기본값. 시험에서는 window.__dohaSyncUrl 로 로컬 서버를 가리킨다.
+  var SYNC_URL = window.__dohaSyncUrl || 'https://doha-star-sync.kimyeongu.workers.dev';
   var SYNC_KEY_LS = 'doha-star-sync-key';
   var SYNC_BASE_LS = 'doha-star-sync-base';
   var SYNC_DEV_LS = 'doha-star-sync-dev';
   var SYNC_EVERY_MS = 15000;
+  var SYNC_TIMEOUT_MS = 8000;      // 요청 하나가 8초를 넘으면 끊어서 busy에 갇히지 않게 한다
 
   var sync = {
     key: null,
@@ -2843,8 +3437,15 @@
     applying: false,
     pushTimer: null,
     timer: null,
-    retries: 0
+    retries: 0,
+    firstLinkAsked: false,
+    testPolicy: null          // 시험용 읽기 전용 설정(첫 연결·키 바꾸기 확인창 생략)
   };
+
+  function sxPolicy(name) {
+    var p = sync.testPolicy || window.__dohaSyncPolicy || null;
+    return p ? p[name] : null;
+  }
 
   function sxSetLS(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
   function sxDelLS(k) { try { localStorage.removeItem(k); } catch (e) {} }
@@ -2856,20 +3457,32 @@
     return Array.prototype.map.call(a, function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
   }
   function sxPageUrl() { return location.origin + location.pathname.replace(/index\.html$/, ''); }
-  function sxLink(key) { return sxPageUrl() + '?sync=' + encodeURIComponent(key || sync.key || ''); }
+  // 새 링크는 #sync= (해시)로 만든다. 해시는 서버로 가지 않고, 홈 화면 앱에서도 주소가 남지 않는다.
+  function sxLink(key) { return sxPageUrl() + '#sync=' + encodeURIComponent(key || sync.key || ''); }
   function sxClock(ts) {
     try { return new Date(ts).toLocaleTimeString('ko-KR', { hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; }
   }
 
-  // 주소창의 ?sync=키 를 읽고, 읽은 뒤에는 주소에서 지운다(기록이 남지 않게)
+  // 주소의 sync 키를 읽고(?sync= 와 #sync= 둘 다), 읽은 뒤에는 주소에서 지운다(기록이 남지 않게)
   function sxTakeUrlKey() {
     try {
       var u = new URL(location.href);
-      if (!u.searchParams.has('sync')) return null;
-      var k = u.searchParams.get('sync');
-      u.searchParams.delete('sync');
-      var clean = u.pathname + (u.search ? u.search : '') + u.hash;
-      try { history.replaceState(null, '', clean); } catch (e) {}
+      var k = null, cleaned = false;
+      if (u.searchParams.has('sync')) {
+        k = u.searchParams.get('sync');
+        u.searchParams.delete('sync');
+        cleaned = true;
+      }
+      if (!k && /(?:^|[#&])sync=/.test(u.hash)) {
+        var m = u.hash.match(/(?:^|[#&])sync=([^&]*)/);
+        if (m) k = decodeURIComponent(m[1]);
+        u.hash = u.hash.replace(/([#&])sync=[^&]*/, '$1').replace(/[#&]+$/, '');
+        cleaned = true;
+      }
+      if (cleaned) {
+        var clean = u.pathname + (u.search || '') + (u.hash || '');
+        try { history.replaceState(null, '', clean); } catch (e) {}
+      }
       return sxValidKey(k) ? k : null;
     } catch (e) { return null; }
   }
@@ -2902,12 +3515,31 @@
       init.body = JSON.stringify(body);
     }
     if (opts && opts.keepalive) init.keepalive = true;
-    return fetch(SYNC_URL + '/api/board/' + encodeURIComponent(key), init).then(function (r) {
+    var ctrl = null, timer = null;
+    try {
+      if (window.AbortController) { ctrl = new AbortController(); init.signal = ctrl.signal; }
+    } catch (e) { ctrl = null; }
+    var req;
+    try {
+      req = fetch(SYNC_URL + '/api/board/' + encodeURIComponent(key), init);
+    } catch (e) {
+      return Promise.reject(e);
+    }
+    if (ctrl) {
+      timer = setTimeout(function () { try { ctrl.abort(); } catch (e) {} }, SYNC_TIMEOUT_MS);
+    }
+    return req.then(function (r) {
       return r.text().then(function (t) {
         var j = null;
         try { j = JSON.parse(t); } catch (e) { j = null; }
         return { status: r.status, body: j };
       });
+    }).then(function (v) {
+      if (timer) clearTimeout(timer);
+      return v;
+    }, function (err) {
+      if (timer) clearTimeout(timer);
+      throw err;
     });
   }
 
@@ -2925,6 +3557,11 @@
     if (s.lastBackupAt && String(s.lastBackupAt) > t) t = String(s.lastBackupAt);
     return t;
   }
+  // 설정 최신 여부: configUpdatedAt 이 있으면 그것만 보고, 없으면(예전 기록) 로그 시각으로 본다.
+  function sxConfigTouch(s) {
+    if (s && s.configUpdatedAt) return String(s.configUpdatedAt);
+    return sxLastTouch(s || {});
+  }
   function sxStarMap(lists) {
     var map = {};
     lists.forEach(function (list) {
@@ -2940,7 +3577,7 @@
     var out = normalize(remote);
 
     // 1) 설정(미션·소원권·PIN·목표·음소거): 더 최근에 움직인 쪽을 따른다
-    var lt = sxLastTouch(local), rt = sxLastTouch(remote);
+    var lt = sxConfigTouch(local), rt = sxConfigTouch(remote);
     var cfg = (lt && lt > rt) ? local : remote;
     out.missions = JSON.parse(JSON.stringify(cfg.missions));
     out.rewards = JSON.parse(JSON.stringify(cfg.rewards));
@@ -2948,6 +3585,7 @@
     out.goalRewardId = cfg.goalRewardId;
     out.muted = cfg.muted;
     out.lastBackupAt = cfg.lastBackupAt;
+    out.configUpdatedAt = cfg.configUpdatedAt || null;
 
     // 2) 날짜별 완료 기록: 합집합
     var stars = sxStarMap([
@@ -3015,8 +3653,20 @@
 
     // 4) 별 잔액: base 에서 움직인 만큼을 양쪽에서 더한다
     if (b) {
-      var ds = (local.stars - b.stars) + (remote.stars - b.stars);
-      var dl = (local.lifetime - b.lifetime) + (remote.lifetime - b.lifetime);
+      // 같은 날짜+미션을 두 기기가 각자 완료/되돌리기 하면 별이 두 번 더해진다. 한 번만 반영한다.
+      var starFix = 0;
+      Object.keys(dayKeys).forEach(function (k) {
+        var l = local.days[k], r = remote.days[k], b0 = b.days[k];
+        var lid = (l && l.m) || {}, rid = (r && r.m) || {}, bid = (b0 && b0.m) || {};
+        Object.keys(lid).forEach(function (id) {
+          if (rid[id] && !bid[id] && stars[id] != null) starFix -= stars[id];
+        });
+        Object.keys(bid).forEach(function (id) {
+          if (!lid[id] && !rid[id] && stars[id] != null) starFix += stars[id];
+        });
+      });
+      var ds = (local.stars - b.stars) + (remote.stars - b.stars) + starFix;
+      var dl = (local.lifetime - b.lifetime) + (remote.lifetime - b.lifetime) + starFix;
       out.stars = Math.max(0, b.stars + ds);
       out.lifetime = Math.max(0, b.lifetime + dl);
     } else {
@@ -3043,11 +3693,17 @@
     local.weekBadges.concat(remote.weekBadges).forEach(function (k) { badges[k] = 1; });
     out.weekBadges = Object.keys(badges).sort();
 
+    // 7) 이미 본 착륙 연출은 합집합(다시 재생하지 않게)
+    var land = {};
+    (local.landings || []).concat(remote.landings || []).forEach(function (n) { land[n] = 1; });
+    out.landings = Object.keys(land).map(Number).sort(function (a, b) { return a - b; });
+
     return normalize(out);
   }
 
   /* ---------- 상태 표시 ---------- */
-  var SX_LABEL = { local: '로컬 전용', syncing: '동기화 중', synced: '동기화됨', offline: '오프라인', error: '동기화 오류' };
+  // "⭐ 이 기기에 저장됨 → ☁️ 가족에게 보냄" 두 단계를 칩 하나에 나란히 보여 준다.
+  var SX_LABEL = { local: '동기화 꺼짐', syncing: '가족에게 보냄', synced: '가족과 같음', offline: '연결되면 보냄', error: '다시 보냄 대기' };
   var SX_ICON = { local: '🧩', syncing: '☁️', synced: '☁️', offline: '📴', error: '⚠️' };
 
   function sxPaint(st, msg) {
@@ -3055,11 +3711,14 @@
     var chip = $('#syncChip');
     if (!chip) return;
     chip.className = 'sync-chip st-' + st;
-    chip.innerHTML = '<span class="sc-ico" aria-hidden="true">' + (SX_ICON[st] || '☁️') + '</span>' +
-      '<span class="sc-txt">' + esc(msg || SX_LABEL[st] || '동기화') + '</span>' +
+    chip.innerHTML = '<span class="sc-saved" aria-hidden="true">⭐</span>' +
+      '<span class="sc-txt">이 기기에 저장됨</span>' +
+      '<span class="sc-arrow" aria-hidden="true">→</span>' +
+      '<span class="sc-ico" aria-hidden="true">' + (SX_ICON[st] || '☁️') + '</span>' +
+      '<span class="sc-txt sc-cloud">' + esc(msg || SX_LABEL[st] || '동기화') + '</span>' +
       '<span class="sc-dot" aria-hidden="true"></span>';
     var when = sync.lastOkAt ? (sxClock(sync.lastOkAt) + ' 동기화') : '아직 동기화 전';
-    chip.setAttribute('aria-label', '동기화 상태: ' + (SX_LABEL[st] || '동기화') + ' · ' + when);
+    chip.setAttribute('aria-label', '동기화 상태: 이 기기에 저장됨, ' + (SX_LABEL[st] || '동기화') + ' · ' + when);
     chip.title = (SX_LABEL[st] || '') + (sync.lastOkAt ? ' · 마지막 ' + sxClock(sync.lastOkAt) : '');
   }
 
@@ -3079,50 +3738,89 @@
     if (!sync.key || sync.applying) return;
     sync.dirty = true;
     if (sync.status === 'synced') sxPaint('syncing');
+    sxSchedulePush(900);
+  }
+
+  function sxSchedulePush(ms) {
+    if (!sync.key) return;
     if (sync.pushTimer) clearTimeout(sync.pushTimer);
-    sync.pushTimer = setTimeout(function () { sync.pushTimer = null; sxPush(); }, 900);
+    sync.pushTimer = setTimeout(function () { sync.pushTimer = null; sxPush(); }, ms || 900);
+  }
+
+  function sxRecomputeDirty() {
+    sync.dirty = !sync.base || !sxSameState(state, sync.base);
+    return sync.dirty;
   }
 
   function sxPush(opts) {
     opts = opts || {};
     if (!sync.key) return Promise.resolve(false);
     if (!navigator.onLine) { sxPaint('offline'); return Promise.resolve(false); }
-    if (sync.busy) return Promise.resolve(false);
+    if (sync.busy) {
+      // 이미 보내는 중이면 지금 상태는 아직 안 보낸 것이니, 끝난 뒤 다시 보낸다.
+      if (!sxSameState(state, sync.base)) sync.dirty = true;
+      return Promise.resolve(false);
+    }
     sync.busy = true;
-    return sxApi('PUT', sync.key, { baseVersion: sync.version, state: state, device: sync.device }, opts)
+    // 지금 시점의 상태를 그대로 굳혀서(sent) 보낸다.
+    // 응답을 기다리는 동안 새로 완료한 미션까지 '이미 보낸 것'으로 착각해 덮어쓰지 않도록,
+    // base 에는 이 스냅숏을 넣고, 끝난 뒤 현재 상태와 비교해 다시 보낸다.
+    var sent = JSON.parse(JSON.stringify(state));
+    sync.dirty = false;
+    return sxApi('PUT', sync.key, { baseVersion: sync.version, state: sent, device: sync.device }, opts)
       .then(function (res) {
         sync.busy = false;
         if (res.status === 200 && res.body && res.body.ok) {
           sync.version = res.body.version | 0;
-          sync.dirty = false;
           sync.lastOkAt = Date.now();
           sync.retries = 0;
-          sync.base = JSON.parse(JSON.stringify(state));
+          sync.base = sent;
           sxSaveBase();
-          sxPaint('synced');
+          if (sxSameState(state, sent)) {
+            sync.dirty = false;
+            sxPaint('synced');
+          } else {
+            // 보낸 뒤에 또 바뀐 기록이 있다. 서버가 받은 것은 여기까지다.
+            sync.dirty = true;
+            sxPaint('syncing');
+            sxSchedulePush(300);
+          }
           return true;
         }
         if (res.body && res.body.conflict && (res.status === 409 || res.status === 200)) {
           var remoteNorm = normalize(res.body.state);
+          // 첫 연결이고 양쪽에 기록이 있으면, 몰래 합치지 말고 확인을 받는다.
+          if (!sync.base && !sync.firstLinkAsked && !sxEmptyish(state) && !sxEmptyish(remoteNorm)) {
+            sync.version = res.body.version | 0;
+            return sxFirstLink(remoteNorm, sync.version);
+          }
           var merged = sxMerge(normalize(state), remoteNorm, sync.base ? normalize(sync.base) : null);
           var same = sxSameState(merged, remoteNorm);
           sxApply(merged);
           sync.version = res.body.version | 0;
-          sync.base = JSON.parse(JSON.stringify(state));
+          sync.base = remoteNorm;      // 병합한 뒤에는 항상 서버 상태를 기준으로 삼는다
           sxSaveBase();
-          if (same) { sync.dirty = false; sxPaint('synced'); return true; }
+          if (same) {
+            sync.dirty = false;
+            sync.lastOkAt = Date.now();
+            sxPaint('synced');
+            return true;
+          }
+          sync.dirty = true;
           if (sync.retries < 3) { sync.retries++; return sxPush(); }
           sxPaint('error');
           return false;
         }
-        if (res.status === 429) { sxPaint('error', '잠시 뒤 다시'); return false; }
+        if (res.status === 429) { sync.dirty = true; sxPaint('error', '잠시 뒤 다시'); return false; }
         sync.lastErr = 'HTTP ' + res.status;
+        sync.dirty = true;
         sxPaint('error');
         return false;
       })
       .catch(function (e) {
         sync.busy = false;
         sync.lastErr = String((e && e.message) || e);
+        sync.dirty = true;
         sxPaint(navigator.onLine ? 'error' : 'offline');
         return false;
       });
@@ -3132,33 +3830,105 @@
     if (!remote.state || !remote.version) {
       if (sxEmptyish(state)) { sync.version = 0; sync.dirty = false; sxPaint('synced'); return Promise.resolve(true); }
       sync.version = 0;
+      sync.dirty = true;
       return sxPush();
     }
     var remoteNorm = normalize(remote.state);
-    if (remote.version === sync.version && !sync.dirty) {
+
+    // 1) 서버와 같은 버전: 이 기기에 아직 안 보낸 변경이 있으면 덮어쓰지 않고 올린다.
+    if (remote.version === sync.version) {
+      if (sync.dirty || (sync.base && !sxSameState(state, sync.base))) {
+        sync.dirty = true;
+        sxPaint('syncing');
+        return sxPush();
+      }
       sync.lastOkAt = Date.now();
       sxPaint('synced');
       return Promise.resolve(true);
     }
+
     var base = sync.base ? normalize(sync.base) : null;
-    var merged = (base && remote.version !== sync.version) ? sxMerge(normalize(state), remoteNorm, base) : remoteNorm;
+
+    // 2) 첫 연결(base 없음) — 양쪽에 기록이 있으면 확인창을 띄운다.
+    if (!base) {
+      if (sxEmptyish(state)) {
+        sxApply(remoteNorm);
+        sync.version = remote.version;
+        sync.base = remoteNorm;
+        sxSaveBase();
+        sync.dirty = false;
+        sync.lastOkAt = Date.now();
+        sxPaint('synced');
+        toast('☁️ 가족 보드 기록을 받았어요 · 별 ' + state.stars + '개');
+        return Promise.resolve(true);
+      }
+      return sxFirstLink(remoteNorm, remote.version);
+    }
+
+    // 3) 서버가 더 새로움: base 를 기준으로 3-way 머지
+    var merged = sxMerge(normalize(state), remoteNorm, base);
     var same = sxSameState(merged, remoteNorm);
     var before = state.stars;
     sxApply(merged);
     sync.version = remote.version;
-    sync.base = JSON.parse(JSON.stringify(state));
+    sync.base = remoteNorm;      // 병합한 뒤 기준은 언제나 서버 상태
     sxSaveBase();
-    sync.dirty = false;
     if (!same) {
       sync.dirty = true;
+      sxPaint('syncing');
       return sxPush();
     }
+    sync.dirty = false;
     sync.lastOkAt = Date.now();
     sxPaint('synced');
     if (before !== state.stars && !document.hidden) {
       setTimeout(function () { toast('☁️ 다른 기기 기록을 받았어요 · 별 ' + state.stars + '개'); }, 420);
     }
     return Promise.resolve(true);
+  }
+
+  // 첫 연결: 이 기기 기록과 가족 보드 기록이 둘 다 있으면 확인을 받고 합친다.
+  function sxFirstLink(remoteNorm, remoteVersion) {
+    sync.firstLinkAsked = true;
+    var choice;
+    var pol = sxPolicy('firstLink');
+    if (pol) {
+      choice = Promise.resolve(pol);
+    } else {
+      var localDone = Object.keys(state.days).reduce(function (n, k) { return n + doneCount(k); }, 0);
+      var remoteDone = Object.keys(remoteNorm.days).reduce(function (n, k) { return n + Object.keys(remoteNorm.days[k].m).length; }, 0);
+      choice = askConfirm({
+        title: '이 기기 기록을 가족 보드와 합칠까요?',
+        message: '이 기기에 이미 기록이 있어요(⭐ ' + state.stars + '개 · 완료 ' + localDone + '개). ' +
+          '가족 보드에도 기록이 있어요(⭐ ' + remoteNorm.stars + '개 · 완료 ' + remoteDone + '개). ' +
+          '‘합치기’를 누르면 완료 기록과 소원권은 합쳐지고, 별은 양쪽에서 모은 만큼 더해져요. ' +
+          '‘취소’를 누르면 가족 보드 기록을 그대로 받아요(이 기기 기록은 백업으로 남길 수 있어요).',
+        okText: '합치기(추천)'
+      }).then(function (ok) { return ok ? 'merge' : 'remote'; });
+    }
+    return choice.then(function (mode) {
+      if (mode === 'merge') {
+        var merged = sxMerge(normalize(state), remoteNorm, null);
+        sxApply(merged);
+        sync.version = remoteVersion;
+        sync.base = remoteNorm;
+        sxSaveBase();
+        sync.dirty = true;
+        sxPaint('syncing');
+        sxPush();
+        toast('☁️ 이 기기 기록과 가족 보드를 합쳤어요');
+        return true;
+      }
+      sxApply(remoteNorm);
+      sync.version = remoteVersion;
+      sync.base = remoteNorm;
+      sxSaveBase();
+      sync.dirty = false;
+      sync.lastOkAt = Date.now();
+      sxPaint('synced');
+      toast('☁️ 가족 보드 기록을 받았어요');
+      return true;
+    });
   }
 
   function sxPull(opts) {
@@ -3238,7 +4008,7 @@
   function sxConnectFromInput() {
     var raw = String(($('#syncLinkInput').value || '')).trim();
     var key = '';
-    var m = raw.match(/[?&]sync=([A-Za-z0-9_-]{16,64})/);
+    var m = raw.match(/[?#&]sync=([A-Za-z0-9_-]{16,64})/);
     if (m) key = m[1];
     else if (sxValidKey(raw)) key = raw;
     if (!key) {
@@ -3251,6 +4021,7 @@
     sync.base = null;
     sync.dirty = false;
     sync.lastOkAt = null;
+    sync.firstLinkAsked = false;
     sxSetLS(SYNC_KEY_LS, key);
     sxDelLS(SYNC_BASE_LS);
     sxStartTimer();
@@ -3404,24 +4175,56 @@
 
     var urlKey = sxTakeUrlKey();
     var stored = readLS(SYNC_KEY_LS);
-    if (urlKey && urlKey !== stored) {
-      sync.key = urlKey;
-      sxSetLS(SYNC_KEY_LS, urlKey);
-      sxDelLS(SYNC_BASE_LS);
-      sync.base = null;
-      sync.version = 0;
-      sync.dirty = false;
-    } else if (urlKey && urlKey === stored) {
-      sync.key = urlKey;
-      sxLoadBase();
-    } else if (sxValidKey(stored)) {
-      sync.key = stored;
-      sxLoadBase();
-    } else {
-      sync.key = null;
-    }
+    if (!sxValidKey(stored)) stored = null;
 
-    if (!sync.key) { sxPaint('local'); return; }
+    // 이미 다른 가족 보드에 연결된 기기에서 새 링크를 열면, 바꿀지 물어본다.
+    if (urlKey && stored && urlKey !== stored) {
+      sxPaint('local');
+      var go = sxPolicy('keySwitch')
+        ? Promise.resolve(sxPolicy('keySwitch') === 'replace')
+        : askConfirm({
+            title: '다른 가족 보드로 바꿀까요?',
+            message: '이 기기는 이미 다른 가족 보드에 연결돼 있어요. 새 링크의 보드로 바꾸면 이전 링크로는 더 이상 기록이 오가지 않아요. 이 기기에 저장된 기록은 그대로 남고, 새 보드와 맞춰지요.',
+            okText: '새 보드로 연결',
+            danger: true
+          });
+      go.then(function (ok) {
+        if (ok) sxAdoptKey(urlKey);
+        else sxStartWithKey(stored);
+      });
+      return;
+    }
+    if (urlKey) { sxAdoptKey(urlKey); return; }
+    if (stored) { sxStartWithKey(stored); return; }
+    sync.key = null;
+    sxPaint('local');
+  }
+
+  // 새 링크로 연결: 이 기기에 남은 기록이 있으면 아직 안 보낸 것으로 표시해 둔다.
+  function sxAdoptKey(key) {
+    sync.key = key;
+    sxSetLS(SYNC_KEY_LS, key);
+    sxDelLS(SYNC_BASE_LS);
+    sync.base = null;
+    sync.version = 0;
+    sync.lastOkAt = null;
+    sync.retries = 0;
+    sync.firstLinkAsked = false;
+    sync.dirty = !sxEmptyish(state);
+    sxStartSync();
+  }
+
+  // 저장된 키로 시작: 기기 기록과 마지막으로 맞춘 상태(base)를 비교해 아직 안 보낸 변경을 복원한다.
+  function sxStartWithKey(key) {
+    sync.key = key;
+    sync.lastOkAt = null;
+    sync.retries = 0;
+    sxLoadBase();
+    sync.dirty = !sync.base || !sxSameState(state, sync.base);
+    sxStartSync();
+  }
+
+  function sxStartSync() {
     sxPaint(navigator.onLine ? 'syncing' : 'offline');
     sxStartTimer();
     if (navigator.onLine) sxPull();
@@ -3430,9 +4233,15 @@
   // 시험·점검용 읽기 전용 창구 (동기화 키는 노출하지 않는다)
   window.__dohaSync = {
     info: function () {
-      return { status: sync.status, hasKey: !!sync.key, version: sync.version, dirty: sync.dirty, lastOkAt: sync.lastOkAt, lastErr: sync.lastErr };
+      return {
+        status: sync.status, hasKey: !!sync.key, version: sync.version, dirty: sync.dirty,
+        busy: sync.busy, lastOkAt: sync.lastOkAt, lastErr: sync.lastErr, baseVersion: sync.base ? 1 : 0
+      };
     },
-    merge: sxMerge
+    merge: sxMerge,
+    // 시험에서 확인창을 사람처럼 누를 수 없을 때만 쓴다. { firstLink: 'merge'|'remote', keySwitch: 'replace'|'keep' }
+    setTestPolicy: function (p) { sync.testPolicy = p || null; },
+    flush: function () { return sync.dirty ? sxPush() : sxPull(); }
   };
 
   /* ============================================================
@@ -3444,6 +4253,7 @@
     requestPersist();
     $('#dayLine').textContent = koreanDate() + ' · ' + (isWeekend() ? '주말 미션' : '평일 미션') + ' · 오늘의 작은 별이, 내일의 우주가 돼 ✨';
     renderAll();
+    updateShellH();
     sxInit();
     if (!storageOK) {
       setTimeout(function () { toast('저장 공간을 쓸 수 없어요. 화면을 닫으면 기록이 사라져요.'); }, 600);

@@ -1,13 +1,13 @@
 {
   "name": "도하의 별 모으기",
   "short_name": "별 모으기",
-  "description": "도하의 별 모으기 v1.1 — 평일·주말 미션으로 별을 모아 소원권으로 바꾸고, 누적 별로 우주를 탐험하는 미션 보드",
+  "description": "도하의 별 모으기 v1.3 — 평일·주말 미션으로 별을 모아 소원권으로 바꾸고, 누적 별로 우주 항로를 따라 행성을 정복하는 미션 보드",
   "lang": "ko",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#FFF8EE",
+  "background_color": "#0B1230",
   "theme_color": "#1B2A5B",
   "icons": [
     {
